@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Yönetim Paneli | Korkmaz Batman</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-body">
+
+    <div class="admin-sidebar">
+        <h2>KORKMAZ <span>BATMAN</span></h2>
+        <ul class="sidebar-menu">
+            <li><button class="active" onclick="sekmeAc('urunler', event)">📦 Ürün Yönetimi</button></li>
+            <li><button onclick="sekmeAc('kategoriler', event)">🗂️ Kategori Ayarları</button></li>
+            <li><button onclick="sekmeAc('dinamik', event)">📄 Ana Sayfa Bölümleri</button></li>
+            <li><button onclick="sekmeAc('yedek', event)">💾 Yayınla / Yedekle</button></li>
+            <li style="margin-top: 20px; border-top: 1px solid #30363d; padding-top: 10px;">
+                <a href="index.html" style="text-decoration:none; color:#8b949e; display:block; padding:12px 20px; font-size:14px;">← Siteyi Önizle</a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="admin-main">
+        <div id="tab-urunler" class="tab-pane active">
+            <div class="admin-header-title">Ürün Yönetimi</div>
+            <div class="prof-form">
+                <h3 id="formBaslik">Yeni Ürün Ekle</h3>
+                <form id="urunForm">
+                    <div class="form-grup"><label>Ürün Adı</label><input id="ad" required></div>
+                    <div class="form-row">
+                        <div class="form-grup"><label>Fiyat (₺)</label><input id="fiyat" type="number" min="0" step="0.01"></div>
+                        <div class="form-grup"><label>Kategori</label><select id="kategori"></select></div>
+                    </div>
+                    <div class="form-grup"><label>Açıklama</label><textarea id="aciklama" rows="2"></textarea></div>
+                    <div class="form-grup">
+                        <label>Ürün Fotoğrafı (Bilgisayardan Seç)</label>
+                        <input id="dosya" type="file" accept="image/*">
+                        <small id="mevcutResimBilgi" style="color:#8b949e; display:none; margin-top:5px;">Mevcut resim var, değiştirmek için yeni dosya seçin.</small>
+                    </div>
+                    <button type="submit" class="btn-primary">Kaydet</button>
+                </form>
+            </div>
+            <div class="prof-form">
+                <h3>Mevcut Ürünler</h3>
+                <div class="prof-liste" id="liste"></div>
+            </div>
+        </div>
+
+        <div id="tab-kategoriler" class="tab-pane">
+            <div class="admin-header-title">Kategori Ayarları</div>
+            <div class="prof-form">
+                <h3>Kategori Kartları</h3>
+                <form id="kategoriForm">
+                    <div id="kategoriAlanlari"></div>
+                    <button type="submit" class="btn-primary" style="margin-top:15px;">Kategorileri Kaydet</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="tab-dinamik" class="tab-pane">
+            <div class="admin-header-title">Ana Sayfa Bölümleri</div>
+            <div class="prof-form">
+                <p style="margin-bottom:15px; color:#8b949e;">Aşağıdan istediğiniz kadar yeni bölüm ekleyebilirsiniz. Her bölüme istediğiniz kadar metin ve görsel ekleyebilirsiniz.</p>
+                <div id="dinamikAlanlari"></div>
+                <button type="button" class="btn-primary" id="bolumEkleBtn" style="background:#238636; margin-top:15px;">+ Yeni Bölüm Ekle</button>
+                <button type="button" class="btn-primary" id="bolumleriKaydetBtn" style="background:#1f6feb; margin-top:10px;">Bölümleri Kaydet</button>
+            </div>
+        </div>
+
+        <div id="tab-yedek" class="tab-pane">
+            <div class="admin-header-title">Yayınla / Yedekle</div>
+            <div class="prof-form">
+                <h3>Sistemi Güncelle</h3>
+                <p style="font-size:14px; color:#8b949e; margin-bottom:15px;">"veri.json indir" dedikten sonra dosyayı sitenin klasörüne yükleyin.</p>
+                <button class="btn-primary" id="indir" style="margin-bottom:20px;">📥 veri.json İndir</button>
+                <h3 style="margin-top:20px;">Yedekten Geri Yükle</h3>
+                <div class="form-grup" style="margin-top:15px;">
+                    <label>Bir .json dosyası seçin</label>
+                    <input id="yukle" type="file" accept=".json">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== ayarlar.js ==========
+        const AYARLAR = {
+            magazaAdi: "Korkmaz Batman",
+            unvan: "Korkmaz ürünleri satış mağazası",
+            telefon: "0488 000 00 00",
+            whatsapp: "",
+            adres: "Mağaza adresinizi yazın, Batman",
+            saatler: "Pazartesi - Cumartesi: 09:00 - 19:00"
+        };
+
+        const KATEGORILER = [
+            { isim: "Pişirme", resim: "https://images.unsplash.com/photo-1584990347449-a4833c3c1e8a?q=80&w=800&auto=format&fit=crop", aciklama: "Nitelikli çelik, üstün kalite ile profesyonel mutfaklar için.", btnYazi: "ÜRÜNLERİ İNCELE" },
+            { isim: "Küçük Ev Aletleri", resim: "https://images.unsplash.com/photo-1601000938259-9e92002320b2?q=80&w=800&auto=format&fit=crop", aciklama: "Günlük hayatınızı kolaylaştıran şık ve fonksiyonel tasarımlar.", btnYazi: "ÜRÜNLERİ İNCELE" },
+            { isim: "Sofra", resim: "https://images.unsplash.com/photo-1610701596007-11502861dcfa?q=80&w=800&auto=format&fit=crop", aciklama: "Sevdiklerinizle paylaştığınız sofralar için özel seçimler.", btnYazi: "ÜRÜNLERİ İNCELE" },
+            { isim: "Mutfak Gereçleri", resim: "https://images.unsplash.com/photo-1590794056226-79ef3a8147e1?q=80&w=800&auto=format&fit=crop", aciklama: "Mutfakta ihtiyacınız olan her şey, estetik ve dayanıklı çözümler.", btnYazi: "ÜRÜNLERİ İNCELE" }
+        ];
+
+        // ========== ortak.js ==========
+        const BOS_RESIM = "data:image/svg+xml," + encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="100%" height="100%" fill="#eee"/><text x="50%" y="50%" text-anchor="middle" fill="#888" font-family="sans-serif" font-size="22">Görsel yok</text></svg>');
+
+        function temizle(deger) {
+            return String(deger ?? "").replace(/[&<>"']/g, c =>
+                ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        }
+
+        function oku(anahtar) {
+            try { return JSON.parse(localStorage.getItem(anahtar)); } catch { return null; }
+        }
+
+        function yaz(anahtar, deger) {
+            try { localStorage.setItem(anahtar, JSON.stringify(deger)); return true; }
+            catch { alert("Kayıt yapılamadı: tarayıcı hafızası dolu olabilir."); return false; }
+        }
+
+        function paraYaz(fiyat) {
+            const n = Number(fiyat);
+            return n > 0 ? n.toLocaleString("tr-TR", { style: "currency", currency: "TRY" }) : "Fiyat için sorun";
+        }
+
+        async function verileriGetir() {
+            let yayin = {};
+            try {
+                const cevap = await fetch("veri.json", { cache: "no-store" });
+                if (cevap.ok) yayin = await cevap.json();
+            } catch { }
+
+            const urunler = (oku("korkmazUrunler") || yayin.urunler || []).map((u, i) => ({
+                ...u, id: u.id || "u" + i, kategori: u.kategori || "Genel"
+            }));
+            
+            let kategoriler = oku("korkmazKategoriler") || yayin.kategoriler || KATEGORILER;
+            
+            return { urunler, kategoriler };
+        }
+
+        // ========== admin.js ==========
+        const $ = id => document.getElementById(id);
+        let urunler = [], kategoriler = [], duzenlenen = null;
+        let dinamikBolumler = [];
+
+        function kaydet() {
+            const ok1 = yaz("korkmazUrunler", urunler);
+            const ok2 = yaz("korkmazKategoriler", kategoriler);
+            const ok3 = yaz("korkmazDinamik", dinamikBolumler);
+            return ok1 && ok2 && ok3;
+        }
+
+        // Formdaki mevcut verileri dinamikBolumler'e kaydet
+        function formVerileriniKaydet() {
+            dinamikBolumler.forEach((b, i) => {
+                const baslikEl = $(`dBolum${i}_baslik`);
+                const duzenEl = $(`dBolum${i}_duzen`);
+                if (baslikEl) b.baslik = baslikEl.value;
+                if (duzenEl) b.duzen = duzenEl.value;
+                
+                if (b.metinler) {
+                    b.metinler.forEach((m, mi) => {
+                        const icerikEl = $(`dBolum${i}_metin${mi}_icerik`);
+                        const konumEl = $(`dBolum${i}_metin${mi}_konum`);
+                        const boyutEl = $(`dBolum${i}_metin${mi}_boyut`);
+                        if (icerikEl) m.icerik = icerikEl.value;
+                        if (konumEl) m.konum = konumEl.value;
+                        if (boyutEl) m.boyut = boyutEl.value;
+                    });
+                }
+                
+                if (b.resimler) {
+                    b.resimler.forEach((r, ri) => {
+                        const konumEl = $(`dBolum${i}_resim${ri}_konum`);
+                        const boyutEl = $(`dBolum${i}_resim${ri}_boyut`);
+                        if (konumEl) r.konum = konumEl.value;
+                        if (boyutEl) r.boyut = boyutEl.value;
+                    });
+                }
+            });
+        }
+
+        function ciz() {
+            $("kategori").innerHTML = kategoriler.map(k => `<option>${temizle(k.isim)}</option>`).join("");
+            $("liste").innerHTML = urunler.map(u => `
+                <div class="satir">
+                    <span><b>${temizle(u.isim)}</b><br>${temizle(u.kategori)} · ${paraYaz(u.fiyat)}</span>
+                    <span><button type="button" data-duzenle="${temizle(u.id)}">Düzenle</button><button type="button" data-sil="${temizle(u.id)}">Sil</button></span>
+                </div>`).join("") || "<p>Henüz ürün yok.</p>";
+        }
+
+        function kategoriFormuCiz() {
+            let html = "";
+            kategoriler.forEach((k, i) => {
+                html += `
+                <div style="background:#0d1117; border:1px solid #30363d; border-radius:6px; padding:15px; margin-bottom:15px; position:relative;">
+                    <button type="button" onclick="kategoriSil(${i})" style="position:absolute; top:10px; right:10px; background:#da3633; color:white; border:none; border-radius:4px; padding:4px 8px; cursor:pointer; font-size:12px;">Sil</button>
+                    <h4 style="color:#fff; margin-bottom:15px; font-size:14px;">Kategori ${i+1}</h4>
+                    <div class="form-row">
+                        <div class="form-grup"><label>Kategori Adı</label><input id="kAd${i}" value="${temizle(k.isim)}" required></div>
+                        <div class="form-grup"><label>Kategori Fotoğrafı</label><input id="kDosya${i}" type="file" accept="image/*">${k.resim ? `<small style="color:#28a745;">Mevcut resim var.</small>` : ''}</div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-grup"><label>Hover Açıklaması</label><input id="kAciklama${i}" value="${temizle(k.aciklama || '')}"></div>
+                        <div class="form-grup"><label>Hover Buton Yazısı</label><input id="kBtn${i}" value="${temizle(k.btnYazi || 'ÜRÜNLERİ İNCELE')}"></div>
+                    </div>
+                </div>`;
+            });
+            html += `<button type="button" onclick="kategoriEkle()" style="background:#238636; color:white; border:none; border-radius:6px; padding:10px 20px; cursor:pointer; margin-bottom:15px; width:100%; font-weight:bold;">+ Yeni Kategori Ekle</button>`;
+            $("kategoriAlanlari").innerHTML = html;
+        }
+
+        window.kategoriEkle = function() {
+            kategoriler.push({ isim: "Yeni Kategori", resim: "", aciklama: "", btnYazi: "ÜRÜNLERİ İNCELE" });
+            kategoriFormuCiz();
+        };
+        window.kategoriSil = function(index) {
+            if(confirm("Bu kategoriyi silmek istediğinize emin misiniz?")) {
+                kategoriler.splice(index, 1);
+                kategoriFormuCiz();
+            }
+        };
+
+        async function kucult(dosya) {
+            const bmp = await createImageBitmap(dosya);
+            const oran = Math.min(1, 800 / Math.max(bmp.width, bmp.height));
+            const tuval = document.createElement("canvas");
+            tuval.width = Math.round(bmp.width * oran);
+            tuval.height = Math.round(bmp.height * oran);
+            const c = tuval.getContext("2d");
+            c.fillStyle = "#fff";
+            c.fillRect(0, 0, tuval.width, tuval.height);
+            c.drawImage(bmp, 0, 0, tuval.width, tuval.height);
+            return tuval.toDataURL("image/jpeg", 0.8);
+        }
+
+        $("urunForm").onsubmit = async e => {
+            e.preventDefault();
+            const form = e.target;
+            const dosya = $("dosya").files[0];
+            const eski = urunler.find(u => u.id === duzenlenen);
+            const urun = {
+                id: eski?.id || "u" + Date.now(),
+                isim: $("ad").value.trim(),
+                fiyat: $("fiyat").value,
+                kategori: $("kategori").value,
+                aciklama: $("aciklama").value.trim(),
+                resim: dosya ? await kucult(dosya) : eski?.resim || ""
+            };
+            const onceki = [...urunler];
+            if (eski) urunler[urunler.indexOf(eski)] = urun; else urunler.push(urun);
+            if (!kaydet()) { urunler = onceki; return; }
+            duzenlenen = null;
+            form.reset();
+            $("formBaslik").textContent = "Yeni Ürün";
+            $("mevcutResimBilgi").style.display = "none";
+            ciz();
+        };
+
+        $("liste").onclick = e => {
+            const { duzenle, sil } = e.target.dataset;
+            if (sil && confirm("Bu ürün silinsin mi?")) {
+                urunler = urunler.filter(u => u.id !== sil);
+                kaydet(); ciz();
+            }
+            if (duzenle) {
+                const u = urunler.find(x => x.id === duzenle);
+                duzenlenen = u.id;
+                $("ad").value = u.isim;
+                $("fiyat").value = u.fiyat;
+                $("kategori").value = u.kategori;
+                $("aciklama").value = u.aciklama || "";
+                $("dosya").value = "";
+                $("mevcutResimBilgi").style.display = u.resim ? "block" : "none";
+                $("formBaslik").textContent = "Ürünü Düzenle";
+                $("urunForm").scrollIntoView();
+            }
+        };
+
+        $("kategoriForm").onsubmit = async e => {
+            e.preventDefault();
+            const yeni = [];
+            for (let i = 0; i < kategoriler.length; i++) {
+                const eski = kategoriler[i];
+                const dosya = $("kDosya" + i).files[0];
+                let resimData = eski.resim;
+                if (dosya) resimData = await kucult(dosya);
+                yeni.push({ 
+                    isim: $("kAd" + i).value.trim(), 
+                    resim: resimData,
+                    aciklama: $("kAciklama" + i).value.trim(),
+                    btnYazi: $("kBtn" + i).value.trim()
+                });
+            }
+            urunler = urunler.map(u => {
+                const i = kategoriler.findIndex(k => k.isim === u.kategori);
+                return i >= 0 ? { ...u, kategori: yeni[i].isim } : u;
+            });
+            kategoriler = yeni;
+            if (kaydet()) { ciz(); kategoriFormuCiz(); alert("Kategoriler güncellendi."); }
+        };
+
+        function dinamikFormuCiz() {
+            let html = "";
+            dinamikBolumler.forEach((b, i) => {
+                // Metin alanları
+                let metinHTML = "";
+                (b.metinler || []).forEach((m, mi) => {
+                    metinHTML += `
+                    <div style="background:#161b22; border:1px solid #30363d; border-radius:6px; padding:10px; margin-bottom:10px;">
+                        <div style="display:flex; gap:10px; margin-bottom:8px;">
+                            <textarea id="dBolum${i}_metin${mi}_icerik" rows="2" style="flex:1;">${temizle(m.icerik || '')}</textarea>
+                            <button type="button" onclick="metinSil(${i}, ${mi})" style="background:#da3633; color:white; border:none; border-radius:4px; padding:8px; cursor:pointer; height:fit-content;">✕</button>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-grup" style="margin-bottom:0;">
+                                <label style="font-size:11px;">Metin Konumu</label>
+                                <select id="dBolum${i}_metin${mi}_konum">
+                                    <option value="sol" ${(m.konum === 'sol') ? 'selected' : ''}>Sola Yaslı</option>
+                                    <option value="orta" ${(m.konum === 'orta' || !m.konum) ? 'selected' : ''}>Ortalanmış</option>
+                                    <option value="sag" ${(m.konum === 'sag') ? 'selected' : ''}>Sağa Yaslı</option>
+                                </select>
+                            </div>
+                            <div class="form-grup" style="margin-bottom:0;">
+                                <label style="font-size:11px;">Metin Boyutu</label>
+                                <select id="dBolum${i}_metin${mi}_boyut">
+                                    <option value="kucuk" ${(m.boyut === 'kucuk') ? 'selected' : ''}>Küçük</option>
+                                    <option value="normal" ${(m.boyut === 'normal' || !m.boyut) ? 'selected' : ''}>Normal</option>
+                                    <option value="buyuk" ${(m.boyut === 'buyuk') ? 'selected' : ''}>Büyük</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+                metinHTML += `<button type="button" onclick="metinEkle(${i})" style="background:#1f6feb; color:white; border:none; border-radius:4px; padding:6px 12px; cursor:pointer; font-size:12px; margin-bottom:15px;">+ Metin Ekle</button>`;
+
+                // Görsel alanları
+                let gorselHTML = "";
+                (b.resimler || []).forEach((r, ri) => {
+                    gorselHTML += `
+                    <div style="background:#161b22; border:1px solid #30363d; border-radius:6px; padding:10px; margin-bottom:10px;">
+                        <div style="display:flex; gap:10px; margin-bottom:8px; align-items:center;">
+                            <img src="${temizle(r.data || '')}" style="width:60px; height:60px; object-fit:cover; border-radius:4px;">
+                            <button type="button" onclick="resimSil(${i}, ${ri})" style="background:#da3633; color:white; border:none; border-radius:4px; padding:8px; cursor:pointer;">✕</button>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-grup" style="margin-bottom:0;">
+                                <label style="font-size:11px;">Görsel Konumu</label>
+                                <select id="dBolum${i}_resim${ri}_konum">
+                                    <option value="sol" ${(r.konum === 'sol') ? 'selected' : ''}>Sola Yaslı</option>
+                                    <option value="orta" ${(r.konum === 'orta' || !r.konum) ? 'selected' : ''}>Ortalanmış</option>
+                                    <option value="sag" ${(r.konum === 'sag') ? 'selected' : ''}>Sağa Yaslı</option>
+                                </select>
+                            </div>
+                            <div class="form-grup" style="margin-bottom:0;">
+                                <label style="font-size:11px;">Görsel Boyutu</label>
+                                <select id="dBolum${i}_resim${ri}_boyut">
+                                    <option value="kucuk" ${(r.boyut === 'kucuk') ? 'selected' : ''}>Küçük</option>
+                                    <option value="orta" ${(r.boyut === 'orta' || !r.boyut) ? 'selected' : ''}>Orta</option>
+                                    <option value="buyuk" ${(r.boyut === 'buyuk') ? 'selected' : ''}>Büyük</option>
+                                    <option value="tam" ${(r.boyut === 'tam') ? 'selected' : ''}>Tam Genişlik</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+                gorselHTML += `
+                <div class="form-grup">
+                    <label>Yeni Görsel Ekle</label>
+                    <input id="dBolum${i}_dosya" type="file" accept="image/*" multiple>
+                    <button type="button" onclick="resimEkle(${i})" style="background:#1f6feb; color:white; border:none; border-radius:4px; padding:6px 12px; cursor:pointer; font-size:12px; margin-top:10px;">Seçilen Görselleri Ekle</button>
+                </div>`;
+
+                html += `
+                <div style="background:#0d1117; border:1px solid #30363d; border-radius:6px; padding:20px; margin-bottom:20px; position:relative;">
+                    <button type="button" onclick="bolumSil(${i})" style="position:absolute; top:10px; right:10px; background:#da3633; color:white; border:none; border-radius:4px; padding:4px 8px; cursor:pointer; font-size:12px;">Bölümü Sil</button>
+                    <h4 style="color:#fff; margin-bottom:15px; font-size:16px;">Bölüm ${i+1}</h4>
+                    
+                    <div class="form-grup">
+                        <label>Bölüm Başlığı</label>
+                        <input id="dBolum${i}_baslik" value="${temizle(b.baslik || '')}">
+                    </div>
+
+                    <div class="form-grup">
+                        <label>Bölüm Düzeni</label>
+                        <select id="dBolum${i}_duzen">
+                            <option value="alt-alta" ${(b.duzen === 'alt-alta' || !b.duzen) ? 'selected' : ''}>Alt Alta (Varsayılan)</option>
+                            <option value="sol-metin-sag-gorsel" ${(b.duzen === 'sol-metin-sag-gorsel') ? 'selected' : ''}>Sol Metin / Sağ Görsel</option>
+                            <option value="sol-gorsel-sag-metin" ${(b.duzen === 'sol-gorsel-sag-metin') ? 'selected' : ''}>Sol Görsel / Sağ Metin</option>
+                        </select>
+                    </div>
+
+                    <div class="form-grup">
+                        <label>Metinler</label>
+                        ${metinHTML}
+                    </div>
+
+                    <div class="form-grup">
+                        <label>Görseller</label>
+                        ${gorselHTML}
+                    </div>
+                </div>`;
+            });
+            $("dinamikAlanlari").innerHTML = html;
+        }
+
+        // Bölüm silme
+        window.bolumSil = function(index) {
+            if(confirm("Bu bölümü silmek istediğinize emin misiniz?")) {
+                formVerileriniKaydet();
+                dinamikBolumler.splice(index, 1);
+                yaz("korkmazDinamik", dinamikBolumler);
+                dinamikFormuCiz();
+            }
+        };
+
+        // Metin ekleme
+        window.metinEkle = function(bolumIndex) {
+            formVerileriniKaydet();
+            if (!dinamikBolumler[bolumIndex].metinler) dinamikBolumler[bolumIndex].metinler = [];
+            dinamikBolumler[bolumIndex].metinler.push({ icerik: "", konum: "orta", boyut: "normal" });
+            yaz("korkmazDinamik", dinamikBolumler);
+            dinamikFormuCiz();
+        };
+
+        // Metin silme
+        window.metinSil = function(bolumIndex, metinIndex) {
+            formVerileriniKaydet();
+            dinamikBolumler[bolumIndex].metinler.splice(metinIndex, 1);
+            yaz("korkmazDinamik", dinamikBolumler);
+            dinamikFormuCiz();
+        };
+
+        // Görsel ekleme
+        window.resimEkle = async function(bolumIndex) {
+            const dosyalar = $(`dBolum${bolumIndex}_dosya`).files;
+            if (!dosyalar || dosyalar.length === 0) return alert("Lütfen önce dosya seçin.");
+            
+            formVerileriniKaydet();
+            
+            if (!dinamikBolumler[bolumIndex].resimler) dinamikBolumler[bolumIndex].resimler = [];
+            for (const dosya of dosyalar) {
+                const kucuk = await kucult(dosya);
+                dinamikBolumler[bolumIndex].resimler.push({ data: kucuk, konum: "orta", boyut: "orta" });
+            }
+            yaz("korkmazDinamik", dinamikBolumler);
+            dinamikFormuCiz();
+        };
+
+        // Görsel silme
+        window.resimSil = function(bolumIndex, resimIndex) {
+            formVerileriniKaydet();
+            dinamikBolumler[bolumIndex].resimler.splice(resimIndex, 1);
+            yaz("korkmazDinamik", dinamikBolumler);
+            dinamikFormuCiz();
+        };
+
+        // Yeni Bölüm Ekle butonu
+        $("bolumEkleBtn").onclick = () => {
+            formVerileriniKaydet();
+            dinamikBolumler.push({ baslik: "Yeni Bölüm", metinler: [], resimler: [], duzen: "alt-alta" });
+            yaz("korkmazDinamik", dinamikBolumler);
+            dinamikFormuCiz();
+        };
+
+        // Bölümleri Kaydet butonu
+        $("bolumleriKaydetBtn").onclick = () => {
+            formVerileriniKaydet();
+            if (kaydet()) { 
+                alert("Bölümler başarıyla kaydedildi! Ana sayfayı yenileyerek kontrol edebilirsiniz."); 
+            }
+        };
+
+        $("indir").onclick = () => {
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([JSON.stringify({ urunler, kategoriler, dinamikBolumler }, null, 2)], { type: "application/json" }));
+            a.download = "veri.json";
+            a.click();
+            URL.revokeObjectURL(a.href);
+        };
+
+        $("yukle").onchange = async e => {
+            try {
+                const veri = JSON.parse(await e.target.files[0].text());
+                if (!Array.isArray(veri.urunler) || !Array.isArray(veri.kategoriler)) throw new Error();
+                urunler = veri.urunler;
+                kategoriler = veri.kategoriler;
+                if (veri.dinamikBolumler) dinamikBolumler = veri.dinamikBolumler;
+                if (kaydet()) { kategoriFormuCiz(); ciz(); dinamikFormuCiz(); alert("Yedek yüklendi."); }
+            } catch { alert("Bu dosya geçerli bir veri.json değil."); }
+        };
+
+        function sekmeAc(tabId, event) {
+            document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.sidebar-menu button').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Başlangıç
+        document.addEventListener("DOMContentLoaded", () => {
+            verileriGetir().then(veri => {
+                ({ urunler, kategoriler } = veri);
+                dinamikBolumler = oku("korkmazDinamik") || [];
+                kategoriFormuCiz();
+                ciz();
+                dinamikFormuCiz();
+            });
+        });
+    </script>
+</body>
+</html>
