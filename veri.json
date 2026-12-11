@@ -40,7 +40,9 @@
       "fiyat": 4299.9,
       "kategori": "Pişirme",
       "aciklama": "Farklı boylarda, paslanmaz çelik gövdeli tencere takımı.",
-      "resim": "https://images.unsplash.com/photo-1584990347449-a4833c3c1e8a?q=80&w=800&auto=format&fit=crop"
+      "resim": "https://images.unsplash.com/photo-1584990347449-a4833c3c1e8a?q=80&w=800&auto=format&fit=crop",
+      "barkod": "2000000000015",
+      "stok": 12
     },
     {
       "id": "u2",
@@ -48,7 +50,9 @@
       "fiyat": 1249,
       "kategori": "Pişirme",
       "aciklama": "Isıyı dengeli dağıtan, uzun ömürlü döküm tava.",
-      "resim": "https://images.unsplash.com/photo-1584990347449-a4833c3c1e8a?q=80&w=800&auto=format&fit=crop"
+      "resim": "https://images.unsplash.com/photo-1584990347449-a4833c3c1e8a?q=80&w=800&auto=format&fit=crop",
+      "barkod": "2000000000022",
+      "stok": 5
     },
     {
       "id": "u3",
@@ -56,7 +60,9 @@
       "fiyat": 899.9,
       "kategori": "Pişirme",
       "aciklama": "Çelik gövdeli, iki katlı çaydanlık takımı.",
-      "resim": "https://images.unsplash.com/photo-1584990347449-a4833c3c1e8a?q=80&w=800&auto=format&fit=crop"
+      "resim": "https://images.unsplash.com/photo-1584990347449-a4833c3c1e8a?q=80&w=800&auto=format&fit=crop",
+      "barkod": "2000000000039",
+      "stok": 8
     },
     {
       "id": "u4",
@@ -64,7 +70,9 @@
       "fiyat": 2199,
       "kategori": "Küçük Ev Aletleri",
       "aciklama": "Kolay temizlenen yüzey, ayarlanabilir ısı.",
-      "resim": "https://images.unsplash.com/photo-1601000938259-9e92002320b2?q=80&w=800&auto=format&fit=crop"
+      "resim": "https://images.unsplash.com/photo-1601000938259-9e92002320b2?q=80&w=800&auto=format&fit=crop",
+      "barkod": "2000000000046",
+      "stok": 3
     },
     {
       "id": "u5",
@@ -72,7 +80,9 @@
       "fiyat": 1749.5,
       "kategori": "Küçük Ev Aletleri",
       "aciklama": "Çok amaçlı doğrayıcı ve blender haznesi bir arada.",
-      "resim": "https://images.unsplash.com/photo-1601000938259-9e92002320b2?q=80&w=800&auto=format&fit=crop"
+      "resim": "https://images.unsplash.com/photo-1601000938259-9e92002320b2?q=80&w=800&auto=format&fit=crop",
+      "barkod": "2000000000053",
+      "stok": 0
     },
     {
       "id": "u6",
@@ -80,7 +90,9 @@
       "fiyat": 3499,
       "kategori": "Sofra",
       "aciklama": "6 kişilik, günlük ve özel davetler için uygun set.",
-      "resim": "https://images.unsplash.com/photo-1610701596007-11502861dcfa?q=80&w=800&auto=format&fit=crop"
+      "resim": "https://images.unsplash.com/photo-1610701596007-11502861dcfa?q=80&w=800&auto=format&fit=crop",
+      "barkod": "2000000000060",
+      "stok": 6
     },
     {
       "id": "u7",
@@ -88,7 +100,9 @@
       "fiyat": 1099,
       "kategori": "Sofra",
       "aciklama": "Paslanmaz çelik, 6 kişilik çatal bıçak takımı.",
-      "resim": "https://images.unsplash.com/photo-1610701596007-11502861dcfa?q=80&w=800&auto=format&fit=crop"
+      "resim": "https://images.unsplash.com/photo-1610701596007-11502861dcfa?q=80&w=800&auto=format&fit=crop",
+      "barkod": "2000000000077",
+      "stok": 14
     },
     {
       "id": "u8",
@@ -96,7 +110,9 @@
       "fiyat": 349.9,
       "kategori": "Mutfak Gereçleri",
       "aciklama": "Teflon tavaları çizmeyen, ısıya dayanıklı spatula seti.",
-      "resim": "https://images.unsplash.com/photo-1590794056226-79ef3a8147e1?q=80&w=800&auto=format&fit=crop"
+      "resim": "https://images.unsplash.com/photo-1590794056226-79ef3a8147e1?q=80&w=800&auto=format&fit=crop",
+      "barkod": "2000000000084",
+      "stok": 20
     },
     {
       "id": "u9",
@@ -104,7 +120,9 @@
       "fiyat": 429,
       "kategori": "Mutfak Gereçleri",
       "aciklama": "Buzdolabı ve fırında kullanılabilen cam saklama kapları.",
-      "resim": "https://images.unsplash.com/photo-1590794056226-79ef3a8147e1?q=80&w=800&auto=format&fit=crop"
+      "resim": "https://images.unsplash.com/photo-1590794056226-79ef3a8147e1?q=80&w=800&auto=format&fit=crop",
+      "barkod": "2000000000091",
+      "stok": 0
     }
   ],
   "dinamikBolumler": [

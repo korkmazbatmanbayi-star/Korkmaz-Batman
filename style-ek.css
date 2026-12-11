@@ -125,3 +125,89 @@ body.cekmece-acik { overflow: hidden; }
 @media (max-width: 860px) {
     .giris-kutu { padding: 22px; }
 }
+
+/* ==========================================
+   BARKOD + STOK
+   ========================================== */
+
+/* --- Public: stok durumu --- */
+.stok-etiket {
+    display: inline-block; width: fit-content;
+    background: #fee2e2; color: #b91c1c;
+    font-size: 11px; font-weight: 700; letter-spacing: .5px;
+    padding: 3px 8px; border-radius: 4px; text-transform: uppercase;
+}
+.urun-kart.tukendi img { opacity: .5; }
+.btn.pasif, .btn:disabled { background: #9ca3af; border-color: #9ca3af; cursor: not-allowed; filter: none; }
+
+/* --- Admin: barkod alanı, arama, liste --- */
+.barkod-satir { display: flex; gap: 8px; }
+.barkod-satir input { flex: 1; min-width: 0; }
+.btn-mini {
+    background: #21262d; color: #c9d1d9; border: 1px solid #30363d;
+    border-radius: 6px; padding: 8px 12px; font-size: 12px; font-weight: 600;
+    cursor: pointer; font-family: inherit; white-space: nowrap;
+}
+.btn-mini:hover { background: #30363d; color: #fff; }
+.liste-baslik { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+.arama-kutu {
+    width: 100%; padding: 10px 12px; margin-bottom: 14px;
+    background: #0d1117; border: 1px solid #30363d; border-radius: 6px;
+    color: #c9d1d9; font-family: inherit; font-size: 14px;
+}
+.arama-kutu:focus { outline: none; border-color: #58a6ff; box-shadow: 0 0 0 3px rgba(88,166,255,.1); }
+.urun-meta { color: #8b949e; }
+.satir-butonlar { display: flex; gap: 6px; flex-shrink: 0; }
+.satir-butonlar button[data-etiket] { padding: 6px 8px; }
+
+/* --- Etiket yazdırma sayfası --- */
+.etiket-body { background: #eef0f2; }
+.etiket-arac { background: #fff; border-bottom: 1px solid var(--cizgi); padding: 16px 0; position: sticky; top: 0; z-index: 5; }
+.etiket-arac-ic { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.etiket-arac h1 { font-size: 20px; }
+.etiket-ozet { font-size: 13px; color: var(--gri); margin-top: 4px; }
+.etiket-kontroller { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.etiket-alan { display: flex; flex-direction: column; font-size: 12px; color: var(--gri); gap: 4px; }
+.etiket-alan select, .etiket-alan input {
+    padding: 8px 10px; border: 1px solid var(--cizgi); border-radius: 6px;
+    font-family: inherit; font-size: 14px; background: #fff; color: var(--koyu);
+}
+.etiket-bos { background: #fff; color: var(--koyu); border-color: var(--cizgi); }
+
+.etiket-sayfa {
+    display: grid;
+    grid-template-columns: repeat(3, 63mm);
+    background: #fff;
+    padding: 6mm;
+    margin: 20px auto;
+    width: max-content;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+}
+.etiket {
+    width: 63mm; height: 38mm;
+    padding: 2mm 3mm;
+    border: 1px dashed #d6d6d6;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: .6mm; overflow: hidden; text-align: center;
+    break-inside: avoid;
+}
+.etiket-magaza { font-size: 7.5pt; letter-spacing: .5px; text-transform: uppercase; color: #666; }
+.etiket-ad { font-size: 8.5pt; font-weight: 700; line-height: 1.15; max-height: 2.3em; overflow: hidden; }
+.etiket-fiyat { font-size: 12pt; font-weight: 800; }
+.etiket-kod-alan { display: flex; justify-content: center; width: 100%; }
+.etiket-barkod { max-width: 100%; height: 13mm; }
+.barkod-yok { font-size: 7pt; color: #999; padding: 4mm 0; line-height: 1.3; }
+
+@media print {
+    @page { size: A4; margin: 6mm; }
+    body.etiket-body { background: #fff; }
+    .etiket-arac { display: none; }
+    .etiket-sayfa { box-shadow: none; margin: 0; padding: 0; }
+    .etiket { border: 1px dashed #bbb; }
+}
+
+@media (max-width: 860px) {
+    .etiket-sayfa { grid-template-columns: repeat(2, 63mm); padding: 3mm; }
+    .liste-baslik { flex-direction: column; align-items: flex-start; }
+}

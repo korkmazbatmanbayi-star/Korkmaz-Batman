@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Barkod Etiketleri | Korkmaz Batman</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style-ek.css">
+</head>
+<body class="etiket-body">
+
+    <div class="etiket-arac">
+        <div class="kap etiket-arac-ic">
+            <div>
+                <h1>Barkod Etiketleri</h1>
+                <p id="etiketOzet" class="etiket-ozet"></p>
+            </div>
+            <div class="etiket-kontroller">
+                <label class="etiket-alan">
+                    Kategori
+                    <select id="kategoriSec"><option value="">Tümü</option></select>
+                </label>
+                <label class="etiket-alan">
+                    Her üründen
+                    <input id="adet" type="number" min="1" max="50" value="1">
+                </label>
+                <button type="button" class="btn" id="yazdirBtn">🖨️ Yazdır</button>
+                <a href="admin.html" class="btn etiket-bos">← Admin</a>
+            </div>
+        </div>
+    </div>
+
+    <main class="kap">
+        <div class="etiket-sayfa" id="etiketAlani"></div>
+    </main>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="firebase-ayar.js"></script>
+    <script src="barkod.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+
+    <script>
+        const AYARLAR_VARSAYILAN = {
+            magazaAdi: "Korkmaz Batman",
+            unvan: "Korkmaz ürünleri satış mağazası",
+            telefon: "0488 000 00 00",
+            whatsapp: "",
+            adres: "Mağaza adresinizi yazın, Batman",
+            saatler: "Pazartesi - Cumartesi: 09:00 - 19:00"
+        };
+
+        const $ = id => document.getElementById(id);
+        let urunler = [];
+        let ayarlar = Object.assign({}, AYARLAR_VARSAYILAN);
+        let sadeceIdler = null;   // ?id=u1,u2 ile gelirse sadece onlar
+
+        function temizle(deger) {
+            return String(deger ?? "").replace(/[&<>"']/g, c =>
+                ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        }
+
+        function oku(anahtar) {
+            try { return JSON.parse(localStorage.getItem(anahtar)); } catch { return null; }
+        }
+
+        function paraYaz(fiyat) {
+            const n = Number(fiyat);
+            return n > 0 ? n.toLocaleString("tr-TR", { style: "currency", currency: "TRY" }) : "";
+        }
+
+        async function verileriGetir() {
+            let veri = null;
+
+            if (typeof FB !== "undefined" && FB && FB.hazir) {
+                try {
+                    const f = await FB.veriYukle();
+                    if (f && Array.isArray(f.urunler)) veri = f;
+                } catch (e) {
+                    console.warn("Firebase okunamadı, yedeğe geçiliyor:", e && (e.code || e.message));
+                }
+            }
+
+            if (!veri) {
+                try {
+                    const cevap = await fetch("veri.json", { cache: "no-store" });
+                    if (cevap.ok) veri = await cevap.json();
+                } catch { }
+            }
+
+            veri = veri || {};
+
+            return {
+                urunler: (veri.urunler || oku("korkmazUrunler") || []).map((u, i) => ({
+                    ...u, id: u.id || "u" + i
+                })),
+                ayarlar: Object.assign({}, AYARLAR_VARSAYILAN, veri.ayarlar || {}, oku("korkmazAyarlar") || {})
+            };
+        }
+
+        function etiketHTML(u) {
+            const kod = String(u.barkod || "").trim();
+            return `<div class="etiket">
+                <div class="etiket-magaza">${temizle(ayarlar.magazaAdi)}</div>
+                <div class="etiket-ad">${temizle(u.isim)}</div>
+                <div class="etiket-fiyat">${paraYaz(u.fiyat)}</div>
+                <div class="etiket-kod-alan">
+                    <svg class="etiket-barkod" data-kod="${temizle(kod)}" data-ad="${temizle(u.isim)}"></svg>
+                </div>
+            </div>`;
+        }
+
+        function barkodlariCiz() {
+            document.querySelectorAll("svg[data-kod]").forEach(svg => {
+                const kod = svg.getAttribute("data-kod");
+                if (!kod) {
+                    svg.outerHTML = `<div class="barkod-yok">barkod girilmemiş</div>`;
+                    return;
+                }
+                if (!ean13GecerliMi(kod)) {
+                    svg.outerHTML = `<div class="barkod-yok">${temizle(kod)}<br><small>geçersiz kod</small></div>`;
+                    return;
+                }
+                try {
+                    JsBarcode(svg, kod, {
+                        format: "EAN13",
+                        width: 1.45,
+                        height: 38,
+                        displayValue: true,
+                        fontSize: 11,
+                        textMargin: 1,
+                        margin: 0,
+                        flat: true
+                    });
+                } catch (e) {
+                    svg.outerHTML = `<div class="barkod-yok">${temizle(kod)}</div>`;
+                }
+            });
+        }
+
+        function etiketleriCiz() {
+            const kat = $("kategoriSec").value;
+            const adet = Math.max(1, Math.min(50, Number($("adet").value) || 1));
+
+            let secili = urunler.slice();
+            if (sadeceIdler) secili = secili.filter(u => sadeceIdler.indexOf(String(u.id)) >= 0);
+            if (kat) secili = secili.filter(u => u.kategori === kat);
+
+            const barkodsuz = secili.filter(u => !String(u.barkod || "").trim()).length;
+            const toplamEtiket = secili.length * adet;
+
+            $("etiketOzet").textContent = secili.length
+                ? secili.length + " ürün × " + adet + " = " + toplamEtiket + " etiket"
+                  + (barkodsuz ? " · " + barkodsuz + " ürünün barkodu yok" : "")
+                : "Etiket basılacak ürün yok.";
+
+            if (!secili.length) {
+                $("etiketAlani").innerHTML = "";
+                return;
+            }
+
+            const parcalar = [];
+            secili.forEach(u => {
+                for (let k = 0; k < adet; k++) parcalar.push(etiketHTML(u));
+            });
+
+            $("etiketAlani").innerHTML = parcalar.join("");
+            barkodlariCiz();
+        }
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            const veri = await verileriGetir();
+            urunler = veri.urunler;
+            ayarlar = veri.ayarlar;
+
+            // Kategori seçenekleri
+            const kategoriler = [...new Set(urunler.map(u => u.kategori).filter(Boolean))];
+            $("kategoriSec").innerHTML = `<option value="">Tümü</option>` +
+                kategoriler.map(k => `<option value="${temizle(k)}">${temizle(k)}</option>`).join("");
+
+            // Bağlantı parametreleri: ?id=u1,u2  |  ?kategori=Sofra
+            const params = new URLSearchParams(location.search);
+            const idParam = params.get("id");
+            if (idParam) sadeceIdler = idParam.split(",").map(s => s.trim()).filter(Boolean);
+            const katParam = params.get("kategori");
+            if (katParam) $("kategoriSec").value = katParam;
+
+            $("kategoriSec").onchange = etiketleriCiz;
+            $("adet").oninput = etiketleriCiz;
+            $("yazdirBtn").onclick = () => window.print();
+
+            etiketleriCiz();
+        });
+    </script>
+</body>
+</html>

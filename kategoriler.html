@@ -226,15 +226,24 @@
             return d;
         }
 
+        function stokBilgisi(u) {
+            if (u.stok === null || u.stok === undefined || u.stok === "") return null;
+            return Number(u.stok);
+        }
+
         function urunKarti(u) {
             const adet = Number(liste[u.id] || 0);
-            return `<article class="urun-kart">
+            const stok = stokBilgisi(u);
+            const tukendi = stok !== null && stok <= 0;
+
+            return `<article class="urun-kart${tukendi ? " tukendi" : ""}">
                 <img src="${temizle(u.resim || BOS_RESIM)}" alt="${temizle(u.isim)}" loading="lazy">
                 <small>${temizle(u.kategori)}</small>
                 <h4>${temizle(u.isim)}</h4>
                 <p>${temizle(u.aciklama || "")}</p>
+                ${tukendi ? `<span class="stok-etiket">Stokta yok</span>` : ""}
                 <div class="fiyat">${paraYaz(u.fiyat)}</div>
-                <button type="button" class="btn tam" data-ekle="${temizle(u.id)}">${adet ? "Listeye Ekle · " + adet : "Listeye Ekle"}</button>
+                <button type="button" class="btn tam${tukendi ? " pasif" : ""}" data-ekle="${temizle(u.id)}"${tukendi ? " disabled" : ""}>${tukendi ? "Stokta yok" : (adet ? "Listeye Ekle · " + adet : "Listeye Ekle")}</button>
             </article>`;
         }
 
@@ -256,7 +265,7 @@
         // ---- Sipariş listesi ----
         function rozetGuncelle(id) {
             document.querySelectorAll("[data-ekle]").forEach(btn => {
-                if (btn.dataset.ekle !== id) return;
+                if (btn.dataset.ekle !== id || btn.disabled) return;
                 const n = Number(liste[id] || 0);
                 btn.textContent = n ? "Listeye Ekle · " + n : "Listeye Ekle";
             });

@@ -61,6 +61,21 @@
                         <div class="form-grup"><label>Kategori</label><select id="kategori"></select></div>
                     </div>
                     <div class="form-grup"><label>Açıklama</label><textarea id="aciklama" rows="2"></textarea></div>
+                    <div class="form-row">
+                        <div class="form-grup">
+                            <label>Barkod (EAN-13)</label>
+                            <div class="barkod-satir">
+                                <input id="barkod" inputmode="numeric" maxlength="13" placeholder="20XXXXXXXXXXX" autocomplete="off">
+                                <button type="button" id="barkodUret" class="btn-mini">Otomatik üret</button>
+                            </div>
+                            <small class="admin-ipucu">Ürünün kendi barkodu varsa okutun/yazın. Yoksa "Otomatik üret" ile mağaza içi kod oluşturun.</small>
+                        </div>
+                        <div class="form-grup">
+                            <label>Stok Adedi</label>
+                            <input id="stok" type="number" min="0" step="1" placeholder="Boş = takip yok">
+                            <small class="admin-ipucu">0 yazarsan sitede "Stokta yok" görünür.</small>
+                        </div>
+                    </div>
                     <div class="form-grup">
                         <label>Ürün Fotoğrafı (Bilgisayardan Seç)</label>
                         <input id="dosya" type="file" accept="image/*">
@@ -70,7 +85,11 @@
                 </form>
             </div>
             <div class="prof-form">
-                <h3>Mevcut Ürünler</h3>
+                <div class="liste-baslik">
+                    <h3 style="margin-bottom:0;">Mevcut Ürünler</h3>
+                    <button type="button" class="btn-mini" id="hepsiEtiket">🏷️ Tüm Etiketler</button>
+                </div>
+                <input id="urunAra" class="arama-kutu" type="search" placeholder="Ürün adı veya barkod ara… (barkod okuyucuyla okutabilirsiniz)">
                 <div class="prof-liste" id="liste"></div>
             </div>
         </div>
@@ -145,6 +164,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
     <script src="firebase-ayar.js"></script>
+    <script src="barkod.js"></script>
 
     <script>
         // ========== VARSAYILAN AYARLAR ==========
@@ -372,16 +392,40 @@
             });
         }
 
+        function stokMetni(u) {
+            if (u.stok === null || u.stok === undefined || u.stok === "") return "stok: takip yok";
+            const n = Number(u.stok);
+            if (n <= 0) return "STOKTA YOK";
+            return "stok: " + n;
+        }
+
         function ciz() {
             $("kategori").innerHTML = kategoriler.map(k => `<option>${temizle(k.isim)}</option>`).join("");
-            $("liste").innerHTML = urunler.map(u => `
+
+            const q = ($("urunAra") ? $("urunAra").value : "").trim().toLocaleLowerCase("tr");
+            const gorunen = !q ? urunler : urunler.filter(u =>
+                String(u.isim || "").toLocaleLowerCase("tr").includes(q) ||
+                String(u.barkod || "").includes(q));
+
+            $("liste").innerHTML = gorunen.map(u => {
+                const barkod = String(u.barkod || "").trim();
+                return `
                 <div class="satir">
                     <span class="urun-bilgi">
                         <img src="${temizle(u.resim || BOS_RESIM)}" alt="">
-                        <span><b>${temizle(u.isim)}</b><br>${temizle(u.kategori)} · ${paraYaz(u.fiyat)}</span>
+                        <span>
+                            <b>${temizle(u.isim)}</b><br>
+                            ${temizle(u.kategori)} · ${paraYaz(u.fiyat)}<br>
+                            <small class="urun-meta">${barkod ? "🏷️ " + temizle(barkod) + " · " : ""}${temizle(stokMetni(u))}</small>
+                        </span>
                     </span>
-                    <span><button type="button" data-duzenle="${temizle(u.id)}">Düzenle</button><button type="button" data-sil="${temizle(u.id)}">Sil</button></span>
-                </div>`).join("") || "<p>Henüz ürün yok.</p>";
+                    <span class="satir-butonlar">
+                        <button type="button" data-etiket="${temizle(u.id)}" title="Etiket yazdır">🏷️</button>
+                        <button type="button" data-duzenle="${temizle(u.id)}">Düzenle</button>
+                        <button type="button" data-sil="${temizle(u.id)}">Sil</button>
+                    </span>
+                </div>`;
+            }).join("") || "<p>Ürün bulunamadı.</p>";
         }
 
         // Kategori formundaki yazılanları kaybetmemek için önce oku
@@ -484,13 +528,29 @@
                 catch { return; }
             }
 
+            const barkod = ($("barkod").value || "").replace(/\s/g, "");
+            if (barkod) {
+                if (!ean13GecerliMi(barkod)) {
+                    alert("Barkod geçersiz.\n\n13 haneli olmalı ve son rakam kontrol rakamı olmalı. 'Otomatik üret' butonunu kullanabilirsiniz.");
+                    return;
+                }
+                const cakisan = urunler.find(x => x.id !== id && String(x.barkod || "") === barkod);
+                if (cakisan) {
+                    alert('Bu barkod zaten "' + cakisan.isim + '" ürününde kayıtlı.');
+                    return;
+                }
+            }
+
+            const stokHam = ($("stok").value || "").trim();
             const urun = {
                 id: id,
                 isim: $("ad").value.trim(),
                 fiyat: $("fiyat").value,
                 kategori: $("kategori").value,
                 aciklama: $("aciklama").value.trim(),
-                resim: resim
+                resim: resim,
+                barkod: barkod,
+                stok: stokHam === "" ? null : Math.max(0, Math.floor(Number(stokHam) || 0))
             };
 
             const onceki = [...urunler];
@@ -503,13 +563,40 @@
 
             duzenlenen = null;
             $("urunForm").reset();
+            $("barkod").value = "";
+            $("stok").value = "";
             $("formBaslik").textContent = "Yeni Ürün Ekle";
             $("mevcutResimBilgi").style.display = "none";
             ciz();
         };
 
+        function duzenleAc(u) {
+            if (!u) return;
+            duzenlenen = u.id;
+            $("ad").value = u.isim;
+            $("fiyat").value = u.fiyat;
+            if (!Array.from($("kategori").options).some(o => o.value === u.kategori)) {
+                const opt = document.createElement("option");
+                opt.textContent = u.kategori;
+                $("kategori").appendChild(opt);
+            }
+            $("kategori").value = u.kategori;
+            $("aciklama").value = u.aciklama || "";
+            $("barkod").value = u.barkod || "";
+            $("stok").value = (u.stok === null || u.stok === undefined || u.stok === "") ? "" : u.stok;
+            $("dosya").value = "";
+            $("mevcutResimBilgi").style.display = u.resim ? "block" : "none";
+            $("formBaslik").textContent = "Ürünü Düzenle";
+            $("urunForm").scrollIntoView();
+            $("ad").focus();
+        }
+
         $("liste").onclick = e => {
-            const { duzenle, sil } = e.target.dataset;
+            const { duzenle, sil, etiket } = e.target.dataset;
+            if (etiket) {
+                window.open("barkod.html?id=" + encodeURIComponent(etiket), "_blank");
+                return;
+            }
             if (sil && confirm("Bu ürün silinsin mi?")) {
                 const u = urunler.find(x => x.id === sil);
                 urunler = urunler.filter(x => x.id !== sil);
@@ -520,24 +607,7 @@
                 }
                 yayinla().then(() => ciz());
             }
-            if (duzenle) {
-                const u = urunler.find(x => x.id === duzenle);
-                if (!u) return;
-                duzenlenen = u.id;
-                $("ad").value = u.isim;
-                $("fiyat").value = u.fiyat;
-                if (!Array.from($("kategori").options).some(o => o.value === u.kategori)) {
-                    const opt = document.createElement("option");
-                    opt.textContent = u.kategori;
-                    $("kategori").appendChild(opt);
-                }
-                $("kategori").value = u.kategori;
-                $("aciklama").value = u.aciklama || "";
-                $("dosya").value = "";
-                $("mevcutResimBilgi").style.display = u.resim ? "block" : "none";
-                $("formBaslik").textContent = "Ürünü Düzenle";
-                $("urunForm").scrollIntoView();
-            }
+            if (duzenle) duzenleAc(urunler.find(x => x.id === duzenle));
         };
 
         $("kategoriForm").onsubmit = async e => {
@@ -783,6 +853,27 @@
                 }
             } catch { alert("Bu dosya geçerli bir veri.json değil."); }
         };
+
+        /* ---------- Barkod, arama, etiket ---------- */
+        $("urunAra").oninput = () => ciz();
+
+        // Barkod okuyucu: okutunca Enter gelir -> ürünü doğrudan açar
+        $("urunAra").onkeydown = e => {
+            if (e.key !== "Enter") return;
+            const q = e.target.value.trim();
+            if (!q) return;
+            const bulunan = urunler.find(u => String(u.barkod || "") === q);
+            if (bulunan) {
+                e.preventDefault();
+                duzenleAc(bulunan);
+            }
+        };
+
+        $("barkodUret").onclick = () => {
+            $("barkod").value = ean13Uret(urunler.map(u => u.barkod));
+        };
+
+        $("hepsiEtiket").onclick = () => window.open("barkod.html", "_blank");
 
         function sekmeAc(tabId, event) {
             document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
