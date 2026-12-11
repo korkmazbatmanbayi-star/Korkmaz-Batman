@@ -105,20 +105,20 @@ footer { background: var(--koyu); color: #d1d5db; padding: 30px 0; font-size: 13
 .dinamik-bolum .kap { display: block; }
 
 /* Bölüm başlığı ortalanmış */
-.dinamik-bolum .metin-icerik h2 { 
-    font-size: 32px; 
-    color: #111827; 
-    margin-bottom: 25px; 
-    text-align: center; 
+.dinamik-bolum .metin-icerik h2 {
+    font-size: 32px;
+    color: #111827;
+    margin-bottom: 25px;
+    text-align: center;
 }
 
 /* Metin Konum ve Boyut Sınıfları - !important ile zorla */
-.dinamik-metin { 
-    font-size: 15px; 
-    color: #555; 
-    line-height: 1.6; 
-    margin-bottom: 15px; 
-    text-align: left !important; 
+.dinamik-metin {
+    font-size: 15px;
+    color: #555;
+    line-height: 1.6;
+    margin-bottom: 15px;
+    text-align: left !important;
 }
 .dinamik-metin.metin-sol { text-align: left !important; }
 .dinamik-metin.metin-orta { text-align: center !important; }
@@ -134,10 +134,10 @@ footer { background: var(--koyu); color: #d1d5db; padding: 30px 0; font-size: 13
 .dinamik-gorsel.gorsel-orta { display: flex; justify-content: center; }
 .dinamik-gorsel.gorsel-sag { display: flex; justify-content: flex-end; }
 
-.dinamik-gorsel img { 
-    border-radius: 8px; 
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
-    object-fit: cover; 
+.dinamik-gorsel img {
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    object-fit: cover;
 }
 
 .dinamik-gorsel.gorsel-boyut-kucuk img { width: 200px; height: 150px; }
@@ -222,7 +222,7 @@ body.admin-body { background-color: #0d1117; color: #c9d1d9; font-family: -apple
     .form-row { grid-template-columns: 1fr; }
     .dinamik-bolum h2 { font-size: 26px; }
     .dinamik-iki-sutun { grid-template-columns: 1fr; }
-    
+
     /* Mobilde görsel boyutları */
     .dinamik-gorsel.gorsel-boyut-kucuk img,
     .dinamik-gorsel.gorsel-boyut-orta img,

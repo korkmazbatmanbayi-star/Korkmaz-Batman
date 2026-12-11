@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ürünler | Korkmaz Batman</title>
+    <meta name="description" content="Korkmaz Batman mağazasının tüm ürünleri: tencere, tava, çaydanlık, küçük ev aletleri, sofra takımları ve mutfak gereçleri.">
+    <meta property="og:title" content="Ürünler | Korkmaz Batman">
+    <meta property="og:description" content="Tencere, tava, çaydanlık, küçük ev aletleri, sofra takımları ve mutfak gereçleri.">
+    <meta property="og:type" content="website">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style-ek.css">
+</head>
+<body>
+    <div class="ustbar"><div class="kap">
+        <span data-ayar="saatler"></span>
+        <a id="ustTelefon" href="#"></a>
+    </div></div>
+
+    <header><div class="kap">
+        <a href="index.html" class="logo">KORKMAZ <span>BATMAN</span></a>
+        <button class="menu-btn" id="menuBtn" aria-label="Menü">☰</button>
+        <nav id="menu">
+            <a href="index.html#kategoriler">Kategoriler</a>
+            <a href="kategoriler.html">Tüm Ürünler</a>
+            <a href="index.html#dinamik-bolumler">Kurumsal</a>
+            <a href="index.html#iletisim">İletişim</a>
+        </nav>
+        <button class="btn" id="listeAc">Sipariş Listem (<b id="adet">0</b>)</button>
+    </div></header>
+
+    <main>
+        <section class="kap bolum" id="urunler">
+            <p class="kirinti"><a href="index.html">Ana Sayfa</a> / <span id="kirintiAd">Tüm Ürünler</span></p>
+            <h2 id="sayfaBaslik">Tüm Ürünler</h2>
+            <p class="urun-sayisi" id="urunSayisi"></p>
+
+            <div class="arac">
+                <input id="arama" type="search" placeholder="Ürün adı veya açıklama ara..." aria-label="Ürün ara">
+                <select id="siralama" aria-label="Sıralama">
+                    <option value="onerilen">Önerilen sıralama</option>
+                    <option value="fiyat-artan">Fiyat: Artan</option>
+                    <option value="fiyat-azalan">Fiyat: Azalan</option>
+                    <option value="isim">İsim: A - Z</option>
+                </select>
+            </div>
+
+            <div class="filtreler" id="filtreler"></div>
+            <div class="urun-grid" id="urunAlani"></div>
+        </section>
+
+        <section class="ceyiz">
+            <div class="kap">
+                <h2>Çeyiz hazırlığı mı yapıyorsunuz?</h2>
+                <p>Tencere takımından sofra takımına kadar ihtiyacınız olan her şeyi tek seferde planlayalım. Listenizi oluşturun, WhatsApp'tan gönderin; size özel fiyat verelim.</p>
+                <button class="btn" id="ceyizBtn">WhatsApp'tan Bilgi Al</button>
+            </div>
+        </section>
+    </main>
+
+    <aside class="cekmece" id="cekmece" aria-label="Sipariş listesi">
+        <div class="cekmece-baslik"><h3>Sipariş Listem</h3><button type="button" id="listeKapat" aria-label="Kapat">✕</button></div>
+        <div id="listeIcerik"></div>
+        <input class="not" id="not" type="text" placeholder="Not ekleyin (opsiyonel)">
+        <p class="toplam" id="toplam"></p>
+        <button class="btn tam" id="gonder">WhatsApp ile Gönder</button>
+    </aside>
+
+    <footer><div class="kap">
+        <p>© <span id="yil"></span> <span data-ayar="magazaAdi"></span> · <span data-ayar="unvan"></span></p>
+        <p>Fiyat ve stok bilgisi için mağazamızla teyitleşin. Korkmaz markası sahibine aittir.</p>
+    </div></footer>
+
+    <!-- Firebase (yalnızca veri okuma için app + firestore yeterli) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="firebase-ayar.js"></script>
+
+    <script>
+        // ========== VARSAYILAN AYARLAR ==========
+        const AYARLAR_VARSAYILAN = {
+            magazaAdi: "Korkmaz Batman",
+            unvan: "Korkmaz ürünleri satış mağazası",
+            telefon: "0488 000 00 00",
+            whatsapp: "",
+            adres: "Mağaza adresinizi yazın, Batman",
+            saatler: "Pazartesi - Cumartesi: 09:00 - 19:00"
+        };
+
+        const KATEGORILER_VARSAYILAN = [
+            { isim: "Pişirme", resim: "https://images.unsplash.com/photo-1584990347449-a4833c3c1e8a?q=80&w=800&auto=format&fit=crop", aciklama: "Nitelikli çelik, üstün kalite ile profesyonel mutfaklar için.", btnYazi: "ÜRÜNLERİ İNCELE" },
+            { isim: "Küçük Ev Aletleri", resim: "https://images.unsplash.com/photo-1601000938259-9e92002320b2?q=80&w=800&auto=format&fit=crop", aciklama: "Günlük hayatınızı kolaylaştıran şık ve fonksiyonel tasarımlar.", btnYazi: "ÜRÜNLERİ İNCELE" },
+            { isim: "Sofra", resim: "https://images.unsplash.com/photo-1610701596007-11502861dcfa?q=80&w=800&auto=format&fit=crop", aciklama: "Sevdiklerinizle paylaştığınız sofralar için özel seçimler.", btnYazi: "ÜRÜNLERİ İNCELE" },
+            { isim: "Mutfak Gereçleri", resim: "https://images.unsplash.com/photo-1590794056226-79ef3a8147e1?q=80&w=800&auto=format&fit=crop", aciklama: "Mutfakta ihtiyacınız olan her şey, estetik ve dayanıklı çözümler.", btnYazi: "ÜRÜNLERİ İNCELE" }
+        ];
+
+        // ========== ORTAK ==========
+        const BOS_RESIM = "data:image/svg+xml," + encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="100%" height="100%" fill="#eee"/><text x="50%" y="50%" text-anchor="middle" fill="#888" font-family="sans-serif" font-size="22">Görsel yok</text></svg>');
+
+        function temizle(deger) {
+            return String(deger ?? "").replace(/[&<>"']/g, c =>
+                ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        }
+
+        function oku(anahtar) {
+            try { return JSON.parse(localStorage.getItem(anahtar)); } catch { return null; }
+        }
+
+        function yaz(anahtar, deger) {
+            try { localStorage.setItem(anahtar, JSON.stringify(deger)); return true; }
+            catch { alert("Kayıt yapılamadı: tarayıcı hafızası dolu olabilir."); return false; }
+        }
+
+        function paraYaz(fiyat) {
+            const n = Number(fiyat);
+            return n > 0 ? n.toLocaleString("tr-TR", { style: "currency", currency: "TRY" }) : "Fiyat için sorun";
+        }
+
+        async function verileriGetir() {
+            let veri = null;
+
+            // 1) Firebase Firestore (canlı veri)
+            if (typeof FB !== "undefined" && FB && FB.hazir) {
+                try {
+                    const f = await FB.veriYukle();
+                    if (f && Array.isArray(f.urunler)) veri = f;
+                } catch (e) {
+                    console.warn("Firebase okunamadı, yedeğe geçiliyor:", e && (e.code || e.message));
+                }
+            }
+
+            // 2) Yayınlanmış veri.json dosyası (yedek)
+            if (!veri) {
+                try {
+                    const cevap = await fetch("veri.json", { cache: "no-store" });
+                    if (cevap.ok) veri = await cevap.json();
+                } catch { }
+            }
+
+            veri = veri || {};
+
+            const urunler = (veri.urunler || oku("korkmazUrunler") || []).map((u, i) => ({
+                ...u, id: u.id || "u" + i, kategori: u.kategori || "Genel"
+            }));
+
+            const kategoriler = veri.kategoriler || oku("korkmazKategoriler") || KATEGORILER_VARSAYILAN;
+
+            const dinamikBolumler = veri.dinamikBolumler || oku("korkmazDinamik") || [];
+
+            const ayarlar = Object.assign({}, AYARLAR_VARSAYILAN, veri.ayarlar || {}, oku("korkmazAyarlar") || {});
+
+            return { urunler, kategoriler, dinamikBolumler, ayarlar };
+        }
+
+        // ========== SAYFA ==========
+        const $ = id => document.getElementById(id);
+        let urunler = [], kategoriler = [], ayarlar = Object.assign({}, AYARLAR_VARSAYILAN);
+        let liste = oku("korkmazListe") || {};
+        let aktifKategori = "Tümü";
+        let aramaMetni = "";
+        let siralama = "onerilen";
+
+        function ayarlariYaz() {
+            document.querySelectorAll("[data-ayar]").forEach(el => el.textContent = ayarlar[el.dataset.ayar] || "");
+            if ($("ustTelefon")) {
+                $("ustTelefon").textContent = "📞 " + (ayarlar.telefon || "");
+                $("ustTelefon").href = "tel:" + String(ayarlar.telefon || "").replace(/[^\d+]/g, "");
+            }
+            if ($("yil")) $("yil").textContent = new Date().getFullYear();
+        }
+
+        function whatsapp(mesaj) {
+            if (!ayarlar.whatsapp) {
+                return alert("WhatsApp numarası henüz eklenmedi. Bizi arayın: " + ayarlar.telefon);
+            }
+            window.open("https://wa.me/" + String(ayarlar.whatsapp).replace(/\D/g, "") +
+                "?text=" + encodeURIComponent(mesaj), "_blank", "noopener");
+        }
+
+        function fiyatDegeri(u) {
+            const n = Number(u.fiyat);
+            return n > 0 ? n : 1e12; // fiyatı olmayanlar en sona
+        }
+
+        // ---- Filtre butonları ----
+        function filtreleriCiz() {
+            const adlar = ["Tümü"].concat(kategoriler.map(k => k.isim));
+            $("filtreler").innerHTML = adlar.map(ad =>
+                `<button type="button" class="${ad === aktifKategori ? "aktif" : ""}" data-filtre="${temizle(ad)}">${temizle(ad)}</button>`
+            ).join("");
+        }
+
+        function basligiGuncelle() {
+            const ad = aktifKategori === "Tümü" ? "Tüm Ürünler" : aktifKategori;
+            $("sayfaBaslik").textContent = ad;
+            $("kirintiAd").textContent = ad;
+            document.title = ad + " | " + (ayarlar.magazaAdi || "Korkmaz Batman");
+        }
+
+        function urlGuncelle() {
+            try {
+                const url = new URL(location.href);
+                if (aktifKategori === "Tümü") url.searchParams.delete("kat");
+                else url.searchParams.set("kat", aktifKategori);
+                history.replaceState(null, "", url);
+            } catch { }
+            basligiGuncelle();
+        }
+
+        // ---- Ürünler ----
+        function gorunenUrunler() {
+            let d = urunler.slice();
+
+            if (aktifKategori !== "Tümü") d = d.filter(u => u.kategori === aktifKategori);
+
+            const q = aramaMetni.trim().toLocaleLowerCase("tr");
+            if (q) {
+                d = d.filter(u => (String(u.isim || "") + " " + String(u.aciklama || "")).toLocaleLowerCase("tr").includes(q));
+            }
+
+            if (siralama === "fiyat-artan") d.sort((a, b) => fiyatDegeri(a) - fiyatDegeri(b));
+            else if (siralama === "fiyat-azalan") d.sort((a, b) => fiyatDegeri(b) - fiyatDegeri(a));
+            else if (siralama === "isim") d.sort((a, b) => String(a.isim || "").localeCompare(String(b.isim || ""), "tr"));
+
+            return d;
+        }
+
+        function urunKarti(u) {
+            const adet = Number(liste[u.id] || 0);
+            return `<article class="urun-kart">
+                <img src="${temizle(u.resim || BOS_RESIM)}" alt="${temizle(u.isim)}" loading="lazy">
+                <small>${temizle(u.kategori)}</small>
+                <h4>${temizle(u.isim)}</h4>
+                <p>${temizle(u.aciklama || "")}</p>
+                <div class="fiyat">${paraYaz(u.fiyat)}</div>
+                <button type="button" class="btn tam" data-ekle="${temizle(u.id)}">${adet ? "Listeye Ekle · " + adet : "Listeye Ekle"}</button>
+            </article>`;
+        }
+
+        function urunleriCiz() {
+            const d = gorunenUrunler();
+            $("urunSayisi").textContent = d.length ? d.length + " ürün listeleniyor" : "";
+
+            if (!d.length) {
+                $("urunAlani").innerHTML = `<div class="bos-mesaj">
+                    <p>Aradığınız kriterlere uygun ürün bulunamadı.</p>
+                    <button type="button" class="btn" data-sifirla="1">Filtreleri Temizle</button>
+                </div>`;
+                return;
+            }
+
+            $("urunAlani").innerHTML = d.map(urunKarti).join("");
+        }
+
+        // ---- Sipariş listesi ----
+        function rozetGuncelle(id) {
+            document.querySelectorAll("[data-ekle]").forEach(btn => {
+                if (btn.dataset.ekle !== id) return;
+                const n = Number(liste[id] || 0);
+                btn.textContent = n ? "Listeye Ekle · " + n : "Listeye Ekle";
+            });
+        }
+
+        function listeyiCiz() {
+            const secili = urunler.filter(u => liste[u.id] && Number(liste[u.id]) > 0);
+
+            $("adet").textContent = secili.reduce((t, u) => t + Number(liste[u.id]), 0);
+
+            $("listeIcerik").innerHTML = secili.map(u => `
+                <div class="satir">
+                    <span><b>${temizle(u.isim)}</b><br><small>${paraYaz(u.fiyat)}</small></span>
+                    <span class="adet-kutu">
+                        <button type="button" data-eksi="${temizle(u.id)}" aria-label="Azalt">−</button>
+                        <b>${Number(liste[u.id])}</b>
+                        <button type="button" data-arti="${temizle(u.id)}" aria-label="Arttır">+</button>
+                    </span>
+                </div>`).join("") || "<p>Listeniz boş.</p>";
+
+            const toplam = secili.reduce((t, u) => t + Number(liste[u.id]) * (Number(u.fiyat) || 0), 0);
+            const eksik = secili.some(u => !(Number(u.fiyat) > 0));
+            $("toplam").textContent = toplam
+                ? "Tahmini toplam: " + paraYaz(toplam) + (eksik ? " + fiyatı sorulacak ürünler" : "")
+                : "";
+
+            yaz("korkmazListe", liste);
+        }
+
+        function cekmeceAc() {
+            $("cekmece").classList.add("acik");
+            document.body.classList.add("cekmece-acik");
+        }
+        function cekmeceKapat() {
+            $("cekmece").classList.remove("acik");
+            document.body.classList.remove("cekmece-acik");
+        }
+
+        // ---- Olaylar ----
+        document.addEventListener("click", e => {
+            const el = e.target.closest("[data-filtre],[data-ekle],[data-arti],[data-eksi],[data-sifirla]");
+            if (!el) return;
+            const d = el.dataset;
+
+            if (d.filtre !== undefined) {
+                aktifKategori = d.filtre;
+                filtreleriCiz();
+                urunleriCiz();
+                urlGuncelle();
+                return;
+            }
+            if (d.ekle) {
+                liste[d.ekle] = (liste[d.ekle] || 0) + 1;
+                listeyiCiz();
+                rozetGuncelle(d.ekle);
+                cekmeceAc();
+                return;
+            }
+            if (d.arti) {
+                liste[d.arti] = (liste[d.arti] || 0) + 1;
+                listeyiCiz();
+                rozetGuncelle(d.arti);
+                return;
+            }
+            if (d.eksi) {
+                const yeni = (liste[d.eksi] || 0) - 1;
+                if (yeni > 0) liste[d.eksi] = yeni; else delete liste[d.eksi];
+                listeyiCiz();
+                rozetGuncelle(d.eksi);
+                return;
+            }
+            if (d.sifirla !== undefined) {
+                aktifKategori = "Tümü";
+                aramaMetni = "";
+                siralama = "onerilen";
+                $("arama").value = "";
+                $("siralama").value = "onerilen";
+                filtreleriCiz();
+                urunleriCiz();
+                urlGuncelle();
+            }
+        });
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            const veri = await verileriGetir();
+            urunler = veri.urunler;
+            kategoriler = veri.kategoriler;
+            ayarlar = veri.ayarlar;
+
+            ayarlariYaz();
+
+            // Bağlantıdan gelen kategori: kategoriler.html?kat=Pişirme
+            const kat = new URLSearchParams(location.search).get("kat");
+            if (kat && kategoriler.some(k => k.isim === kat)) aktifKategori = kat;
+
+            basligiGuncelle();
+            filtreleriCiz();
+            listeyiCiz();
+            urunleriCiz();
+
+            $("arama").addEventListener("input", e => { aramaMetni = e.target.value; urunleriCiz(); });
+            $("siralama").addEventListener("change", e => { siralama = e.target.value; urunleriCiz(); });
+
+            $("listeAc").onclick = cekmeceAc;
+            $("listeKapat").onclick = cekmeceKapat;
+
+            $("menuBtn").onclick = () => $("menu").classList.toggle("acik");
+            $("menu").onclick = () => $("menu").classList.remove("acik");
+
+            $("ceyizBtn").onclick = () => whatsapp(
+                "Merhaba " + (ayarlar.magazaAdi || "") + ", çeyiz hazırlığı için ürünler hakkında bilgi almak istiyorum.");
+
+            $("gonder").onclick = () => {
+                const secili = urunler.filter(u => liste[u.id] && Number(liste[u.id]) > 0);
+                if (!secili.length) return alert("Önce listeye ürün ekleyin.");
+
+                const satirlar = secili.map(u =>
+                    "- " + Number(liste[u.id]) + " x " + u.isim +
+                    (Number(u.fiyat) > 0 ? " (" + paraYaz(u.fiyat) + ")" : ""));
+
+                const toplam = secili.reduce((t, u) => t + Number(liste[u.id]) * (Number(u.fiyat) || 0), 0);
+
+                let mesaj = "Merhaba, şu ürünler için fiyat ve stok bilgisi almak istiyorum:\n\n" + satirlar.join("\n");
+                if (toplam) mesaj += "\n\nTahmini toplam: " + paraYaz(toplam);
+
+                const not = ($("not").value || "").trim();
+                if (not) mesaj += "\n\nNot: " + not;
+
+                whatsapp(mesaj);
+            };
+        });
+    </script>
+</body>
+</html>

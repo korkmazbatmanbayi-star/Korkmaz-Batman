@@ -1,0 +1,152 @@
+{
+  "ayarlar": {
+    "magazaAdi": "Korkmaz Batman",
+    "unvan": "Korkmaz ürünleri satış mağazası",
+    "telefon": "0488 000 00 00",
+    "whatsapp": "",
+    "adres": "Mağaza adresinizi yazın, Batman",
+    "saatler": "Pazartesi - Cumartesi: 09:00 - 19:00"
+  },
+  "kategoriler": [
+    {
+      "isim": "Pişirme",
+      "resim": "https://images.unsplash.com/photo-1584990347449-a4833c3c1e8a?q=80&w=800&auto=format&fit=crop",
+      "aciklama": "Nitelikli çelik, üstün kalite ile profesyonel mutfaklar için.",
+      "btnYazi": "ÜRÜNLERİ İNCELE"
+    },
+    {
+      "isim": "Küçük Ev Aletleri",
+      "resim": "https://images.unsplash.com/photo-1601000938259-9e92002320b2?q=80&w=800&auto=format&fit=crop",
+      "aciklama": "Günlük hayatınızı kolaylaştıran şık ve fonksiyonel tasarımlar.",
+      "btnYazi": "ÜRÜNLERİ İNCELE"
+    },
+    {
+      "isim": "Sofra",
+      "resim": "https://images.unsplash.com/photo-1610701596007-11502861dcfa?q=80&w=800&auto=format&fit=crop",
+      "aciklama": "Sevdiklerinizle paylaştığınız sofralar için özel seçimler.",
+      "btnYazi": "ÜRÜNLERİ İNCELE"
+    },
+    {
+      "isim": "Mutfak Gereçleri",
+      "resim": "https://images.unsplash.com/photo-1590794056226-79ef3a8147e1?q=80&w=800&auto=format&fit=crop",
+      "aciklama": "Mutfakta ihtiyacınız olan her şey, estetik ve dayanıklı çözümler.",
+      "btnYazi": "ÜRÜNLERİ İNCELE"
+    }
+  ],
+  "urunler": [
+    {
+      "id": "u1",
+      "isim": "Tencere Seti",
+      "fiyat": 4299.9,
+      "kategori": "Pişirme",
+      "aciklama": "Farklı boylarda, paslanmaz çelik gövdeli tencere takımı.",
+      "resim": "https://images.unsplash.com/photo-1584990347449-a4833c3c1e8a?q=80&w=800&auto=format&fit=crop"
+    },
+    {
+      "id": "u2",
+      "isim": "Döküm Tava 26 cm",
+      "fiyat": 1249,
+      "kategori": "Pişirme",
+      "aciklama": "Isıyı dengeli dağıtan, uzun ömürlü döküm tava.",
+      "resim": "https://images.unsplash.com/photo-1584990347449-a4833c3c1e8a?q=80&w=800&auto=format&fit=crop"
+    },
+    {
+      "id": "u3",
+      "isim": "Çaydanlık Takımı",
+      "fiyat": 899.9,
+      "kategori": "Pişirme",
+      "aciklama": "Çelik gövdeli, iki katlı çaydanlık takımı.",
+      "resim": "https://images.unsplash.com/photo-1584990347449-a4833c3c1e8a?q=80&w=800&auto=format&fit=crop"
+    },
+    {
+      "id": "u4",
+      "isim": "Tost Makinesi",
+      "fiyat": 2199,
+      "kategori": "Küçük Ev Aletleri",
+      "aciklama": "Kolay temizlenen yüzey, ayarlanabilir ısı.",
+      "resim": "https://images.unsplash.com/photo-1601000938259-9e92002320b2?q=80&w=800&auto=format&fit=crop"
+    },
+    {
+      "id": "u5",
+      "isim": "Blender Seti",
+      "fiyat": 1749.5,
+      "kategori": "Küçük Ev Aletleri",
+      "aciklama": "Çok amaçlı doğrayıcı ve blender haznesi bir arada.",
+      "resim": "https://images.unsplash.com/photo-1601000938259-9e92002320b2?q=80&w=800&auto=format&fit=crop"
+    },
+    {
+      "id": "u6",
+      "isim": "24 Parça Yemek Takımı",
+      "fiyat": 3499,
+      "kategori": "Sofra",
+      "aciklama": "6 kişilik, günlük ve özel davetler için uygun set.",
+      "resim": "https://images.unsplash.com/photo-1610701596007-11502861dcfa?q=80&w=800&auto=format&fit=crop"
+    },
+    {
+      "id": "u7",
+      "isim": "Çatal Bıçak Seti",
+      "fiyat": 1099,
+      "kategori": "Sofra",
+      "aciklama": "Paslanmaz çelik, 6 kişilik çatal bıçak takımı.",
+      "resim": "https://images.unsplash.com/photo-1610701596007-11502861dcfa?q=80&w=800&auto=format&fit=crop"
+    },
+    {
+      "id": "u8",
+      "isim": "Silikon Spatula Seti",
+      "fiyat": 349.9,
+      "kategori": "Mutfak Gereçleri",
+      "aciklama": "Teflon tavaları çizmeyen, ısıya dayanıklı spatula seti.",
+      "resim": "https://images.unsplash.com/photo-1590794056226-79ef3a8147e1?q=80&w=800&auto=format&fit=crop"
+    },
+    {
+      "id": "u9",
+      "isim": "Cam Saklama Kabı 3'lü",
+      "fiyat": 429,
+      "kategori": "Mutfak Gereçleri",
+      "aciklama": "Buzdolabı ve fırında kullanılabilen cam saklama kapları.",
+      "resim": "https://images.unsplash.com/photo-1590794056226-79ef3a8147e1?q=80&w=800&auto=format&fit=crop"
+    }
+  ],
+  "dinamikBolumler": [
+    {
+      "baslik": "Korkmaz Batman Mağazası",
+      "duzen": "sol-metin-sag-gorsel",
+      "metinler": [
+        {
+          "icerik": "Batman'da Korkmaz ürünlerini bir arada bulabileceğiniz mağazamızda tencere, tava, çaydanlık, küçük ev aletleri ve sofra ürünlerini yakından inceleyebilirsiniz.",
+          "konum": "sol",
+          "boyut": "normal"
+        },
+        {
+          "icerik": "Ürünleri mağazamızda görebilir, aklınıza takılan her şeyi WhatsApp üzerinden bize sorabilirsiniz.",
+          "konum": "sol",
+          "boyut": "kucuk"
+        }
+      ],
+      "resimler": [
+        {
+          "data": "https://images.unsplash.com/photo-1584269600464-37b1b58a9fe7?q=80&w=1600&auto=format&fit=crop",
+          "konum": "orta",
+          "boyut": "orta"
+        }
+      ]
+    },
+    {
+      "baslik": "Neden Korkmaz?",
+      "duzen": "alt-alta",
+      "metinler": [
+        {
+          "icerik": "Korkmaz ürünleri; günlük kullanıma uygun dayanıklılık, kolay temizlenen yüzeyler ve mutfakta uzun yıllar kullanılabilecek bir tasarım anlayışıyla öne çıkar.",
+          "konum": "orta",
+          "boyut": "normal"
+        },
+        {
+          "icerik": "Mağazamızda ürünleri elinize alıp inceleyebilir, ihtiyacınıza en uygun modeli birlikte seçebiliriz.",
+          "konum": "orta",
+          "boyut": "normal"
+        }
+      ],
+      "resimler": []
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+/* ==========================================
+   EK STİLLER  —  kategoriler.html + iyileştirmeler
+   style.css'ten SONRA yüklenmeli.
+   ========================================== */
+
+/* --- Kırıntı (breadcrumb) --- */
+.kirinti { font-size: 13px; color: var(--gri); margin-bottom: 6px; }
+.kirinti a { color: var(--gri); text-decoration: underline; }
+.kirinti a:hover { color: var(--kirmizi); }
+.urun-sayisi { font-size: 14px; color: var(--gri); margin: -12px 0 18px; }
+
+/* --- Ürün kartı ekleri --- */
+.urun-kart img { background: var(--acik); border-radius: 6px; }
+.urun-kart .btn { margin-top: 10px; }
+.urun-kart .fiyat { margin-bottom: 2px; }
+.bos-mesaj .btn { margin-top: 14px; }
+
+/* --- Çekmece: adet kutusu + not alanı --- */
+.adet-kutu { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.adet-kutu b { min-width: 16px; text-align: center; font-size: 14px; }
+.cekmece .adet-kutu button {
+    width: 26px; height: 26px; border-radius: 6px;
+    border: 1px solid var(--cizgi) !important;
+    background: #fff !important;
+    color: var(--koyu) !important;
+    font-size: 15px !important; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+}
+.cekmece .adet-kutu button:hover { background: var(--acik) !important; border-color: var(--koyu) !important; }
+.cekmece .not {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--cizgi);
+    border-radius: 6px; font-family: inherit; font-size: 14px;
+}
+.cekmece .not:focus { outline: none; border-color: var(--koyu); }
+.satir small { color: var(--gri); }
+
+/* Çekmece açıkken arka plan kaymasın */
+body.cekmece-acik { overflow: hidden; }
+
+/* --- Mobil: ürün grid'i biraz küçült --- */
+@media (max-width: 860px) {
+    .urun-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+    .urun-kart { padding: 12px; }
+    .urun-kart img { height: 150px; }
+    .urun-kart h4 { font-size: 14px; }
+    .urun-kart p { display: none; }
+    .urun-kart .btn { padding: 9px 12px; font-size: 13px; }
+    .fiyat { font-size: 16px; }
+    .arac input, .arac select { width: 100%; }
+    .arac select { flex: 0 0 100%; }
+}
+
+/* ==========================================
+   ADMIN: yeni ayar sekmesi + yayın durumu
+   ========================================== */
+.yayin-uyari {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    background: #2d1b00;
+    border: 1px solid #9e6a03;
+    color: #f0c674;
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-size: 13px;
+    margin-bottom: 24px;
+}
+.yayin-uyari.gorunur { display: flex; }
+.menu-nokta {
+    display: none;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--kirmizi);
+    margin-left: auto;
+}
+.sidebar-menu li button.bekliyor .menu-nokta { display: inline-block; }
+.admin-ipucu { font-size: 12px; color: #8b949e; margin-top: 6px; line-height: 1.5; }
+.prof-liste .satir .urun-bilgi { display: flex; align-items: center; gap: 10px; }
+.prof-liste .satir .urun-bilgi img {
+    width: 44px; height: 44px; object-fit: cover;
+    border-radius: 4px; border: 1px solid #30363d; flex-shrink: 0;
+}
+.kategori-sil-uyari { font-size: 12px; color: #8b949e; margin-top: 12px; line-height: 1.5; }
+
+/* ==========================================
+   ADMIN: giriş ekranı, durum çubuğu, oturum kutusu
+   ========================================== */
+.admin-sidebar { display: flex; flex-direction: column; }
+.sidebar-menu { flex: 1; }
+
+.giris-ekrani {
+    position: fixed; inset: 0; z-index: 1000;
+    background: #0d1117;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+}
+.giris-kutu { width: 100%; max-width: 390px; background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 28px; }
+.giris-kutu h2 { color: #fff; font-size: 20px; margin-bottom: 6px; }
+.giris-kutu h2 span { color: var(--kirmizi); }
+.giris-kutu > p { color: #8b949e; font-size: 13px; margin-bottom: 20px; }
+.giris-kutu .form-grup { margin-bottom: 14px; }
+.giris-hata { color: #f85149; font-size: 13px; margin-top: 10px; min-height: 18px; line-height: 1.4; }
+.giris-not { color: #6e7681 !important; font-size: 12px !important; margin-top: 14px !important; margin-bottom: 0 !important; line-height: 1.5; }
+.giris-ikincil {
+    background: #21262d; color: #c9d1d9; border: 1px solid #30363d; border-radius: 6px;
+    padding: 10px 16px; width: 100%; margin-top: 10px; cursor: pointer;
+    font-family: inherit; font-size: 13px;
+}
+.giris-ikincil:hover { background: #30363d; }
+
+.durum-cubugu { display: none; padding: 10px 16px; border-radius: 6px; font-size: 13px; margin-bottom: 20px; line-height: 1.5; }
+.durum-cubugu.gorunur { display: block; }
+.durum-cubugu.ok { background: #12261e; border: 1px solid #238636; color: #3fb950; }
+.durum-cubugu.uyari { background: #2d1b00; border: 1px solid #9e6a03; color: #f0c674; }
+.durum-cubugu.hata { background: #2d1214; border: 1px solid #da3633; color: #f85149; }
+
+.oturum-kutu { padding: 14px 20px 0; border-top: 1px solid #30363d; font-size: 12px; color: #6e7681; }
+.oturum-kutu b { color: #8b949e; display: block; margin-bottom: 8px; word-break: break-all; font-weight: 500; }
+.oturum-kutu button {
+    background: none; border: 1px solid #30363d; color: #c9d1d9;
+    border-radius: 6px; padding: 6px 10px; cursor: pointer;
+    font-family: inherit; font-size: 12px; width: 100%;
+}
+.oturum-kutu button:hover { background: #21262d; color: #fff; }
+
+@media (max-width: 860px) {
+    .giris-kutu { padding: 22px; }
+}
