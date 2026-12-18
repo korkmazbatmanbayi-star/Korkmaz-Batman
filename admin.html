@@ -255,13 +255,34 @@
         let oturumEmail = "";
         let yuklendi = false;
 
-        // ===== GEÇİCİ: Firebase projesi askıda olduğu için giriş ekranı kapatıldı =====
-        // Firebase düzelince GIRIS_KAPALI = false yap. Giriş ekranını görmek için: admin.html?giris=1
-        const GIRIS_KAPALI = true;
-        const girisAtla = GIRIS_KAPALI && new URLSearchParams(location.search).get("giris") !== "1";
-        if (girisAtla) {
-            const girisEl = document.getElementById("girisEkrani");
-            if (girisEl) girisEl.style.display = "none";
+        // ===== GİRİŞ EKRANI OTOMATİK =====
+        // Firebase Auth servisi çalışıyorsa giriş ekranı çıkar; proje askıdaysa / internet yoksa
+        // admin otomatik olarak yerel modda açılır. Giriş ekranını zorlamak için: admin.html?giris=1
+        const girisZorla = new URLSearchParams(location.search).get("giris") === "1";
+        (function () {
+            const el = document.getElementById("girisEkrani");
+            if (el) el.style.display = "none";
+        })();
+
+        async function authServisiCalisiyor() {
+            if (typeof FB === "undefined" || !FB || !FB.authHazir) return false;
+            try {
+                const cevap = await fetch(
+                    "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + firebaseConfig.apiKey,
+                    {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ email: "durum-kontrol@example.invalid", password: "x", returnSecureToken: true })
+                    });
+                if (cevap.status === 403 || cevap.status === 401) return false; // askıda / yetkisiz
+                let veri = null;
+                try { veri = await cevap.json(); } catch (e) { }
+                const mesaj = (veri && veri.error && veri.error.message) || "";
+                if (/API key not valid/i.test(mesaj)) return false;
+                return true; // servis yanıt veriyor (kullanıcı yok / hatalı şifre de olsa çalışıyor)
+            } catch (e) {
+                return false; // internet yok
+            }
         }
 
         /* ---------- Durum çubuğu ---------- */
@@ -899,11 +920,13 @@
         }
 
         // ========== BAŞLANGIÇ ==========
-        document.addEventListener("DOMContentLoaded", () => {
+        document.addEventListener("DOMContentLoaded", async () => {
             oturumYaz();
 
-            // Geçici yerel mod: giriş ekranı atlanır, veriler tarayıcıda tutulur
-            if (girisAtla) {
+            // Giriş ekranı gerekip gerekmediğine karar ver
+            const girisGerekli = girisZorla || await authServisiCalisiyor();
+
+            if (!girisGerekli) {
                 yerelMod = true;
                 girisEkrani(false);
                 oturumYaz();
@@ -912,6 +935,8 @@
                 verileriYukle();
                 return;
             }
+
+            girisEkrani(true);
 
             if (typeof FB === "undefined" || !FB) {
                 $("girisHata").textContent = "Firebase SDK yüklenemedi (internet yok). Yerel modu kullanabilirsiniz.";
