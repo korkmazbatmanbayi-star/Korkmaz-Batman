@@ -50,6 +50,12 @@
 
         <div id="durumCubugu" class="durum-cubugu"></div>
 
+        <div id="yerelUyari" class="yayin-uyari">
+            <span>⚠️</span>
+            <span><b>Yerel mod:</b> Firebase'e bağlanılamıyor (proje askıda). Değişiklikler yalnızca bu tarayıcıda tutulur.
+                Yayınlamak için <b>Yayınla / Yedekle</b> → <b>veri.json İndir</b> yapıp dosyayı GitHub'dakiyle değiştirin.</span>
+        </div>
+
         <div id="tab-urunler" class="tab-pane active">
             <div class="admin-header-title">Ürün Yönetimi</div>
             <div class="prof-form">
@@ -248,6 +254,15 @@
         let yerelMod = false;
         let oturumEmail = "";
         let yuklendi = false;
+
+        // ===== GEÇİCİ: Firebase projesi askıda olduğu için giriş ekranı kapatıldı =====
+        // Firebase düzelince GIRIS_KAPALI = false yap. Giriş ekranını görmek için: admin.html?giris=1
+        const GIRIS_KAPALI = true;
+        const girisAtla = GIRIS_KAPALI && new URLSearchParams(location.search).get("giris") !== "1";
+        if (girisAtla) {
+            const girisEl = document.getElementById("girisEkrani");
+            if (girisEl) girisEl.style.display = "none";
+        }
 
         /* ---------- Durum çubuğu ---------- */
         let durumZamanlayici = null;
@@ -886,6 +901,17 @@
         // ========== BAŞLANGIÇ ==========
         document.addEventListener("DOMContentLoaded", () => {
             oturumYaz();
+
+            // Geçici yerel mod: giriş ekranı atlanır, veriler tarayıcıda tutulur
+            if (girisAtla) {
+                yerelMod = true;
+                girisEkrani(false);
+                oturumYaz();
+                if ($("cikisBtn")) $("cikisBtn").style.display = "none";
+                if ($("yerelUyari")) $("yerelUyari").classList.add("gorunur");
+                verileriYukle();
+                return;
+            }
 
             if (typeof FB === "undefined" || !FB) {
                 $("girisHata").textContent = "Firebase SDK yüklenemedi (internet yok). Yerel modu kullanabilirsiniz.";
