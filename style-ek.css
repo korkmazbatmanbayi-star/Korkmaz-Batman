@@ -330,82 +330,75 @@ body.cekmece-acik { overflow: hidden; }
 }
 
 /* ==========================================
-   BİZE ULAŞIN SAYFASI
+   BİZE ULAŞIN SAYFASI (minimal / Korkmaz düzeni)
    ========================================== */
 nav a.aktif { color: var(--kirmizi); border-bottom: 2px solid var(--kirmizi); padding-bottom: 2px; }
 
-.iletisim-baslik { padding: 56px 0 34px; border-bottom: 1px solid var(--cizgi); }
-.iletisim-baslik h1 { font-size: clamp(28px, 4vw, 44px); line-height: 1.2; margin-bottom: 10px; }
-.iletisim-baslik p { color: var(--gri); max-width: 620px; }
+.kb-sayfa { padding: 64px 0 90px; }
+.kb-grid { display: grid; grid-template-columns: 1fr 1.28fr; gap: 60px; align-items: start; }
+.kb-yan { padding-top: 108px; }
 
-.iletisim-icerik {
-    display: grid;
-    grid-template-columns: 1fr 1.2fr;
-    gap: 40px;
-    align-items: start;
-    padding: 40px 0 70px;
-    scroll-margin-top: 90px;
+.kb-form h1 { font-size: clamp(30px, 4.3vw, 52px); font-weight: 700; color: #0a0a0a; line-height: 1.14; margin-bottom: 46px; }
+
+.kb-alan { margin-bottom: 30px; }
+.kb-alan label { display: block; font-size: 15px; color: #1a1a1a; margin-bottom: 8px; }
+.kb-alan input,
+.kb-alan textarea {
+    width: 100%; border: 0; border-bottom: 1px solid #1a1a1a; border-radius: 0;
+    background: transparent; padding: 6px 0 10px;
+    font-family: inherit; font-size: 16px; color: #111; outline: none;
 }
+.kb-alan input:focus,
+.kb-alan textarea:focus { border-bottom-color: var(--kirmizi); }
+.kb-alan textarea { resize: vertical; min-height: 54px; line-height: 1.5; }
 
-/* Sol sütun: bilgi kartları */
-.iletisim-kart {
-    background: var(--acik);
-    border-top: 3px solid var(--kirmizi);
-    border-radius: 0 0 10px 10px;
-    padding: 24px;
-    margin-bottom: 18px;
+.kb-alt { display: flex; justify-content: space-between; align-items: center; gap: 22px; margin-top: 34px; flex-wrap: wrap; }
+.kb-kvkk { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: #555; line-height: 1.5; cursor: pointer; max-width: 420px; }
+.kb-kvkk input { width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; accent-color: #111; }
+.kb-gonder {
+    background: #111; color: #fff; border: 0; border-radius: 0;
+    padding: 16px 42px; font-family: inherit; font-size: 13px; font-weight: 600;
+    letter-spacing: 1.6px; cursor: pointer; transition: background .2s;
 }
-.iletisim-kart h3 { font-size: 17px; margin-bottom: 12px; }
-.iletisim-kart p { font-size: 14px; color: var(--gri); line-height: 1.6; }
-.iletisim-kart.kucuk { border-top-color: var(--koyu); }
+.kb-gonder:hover { background: var(--kirmizi); }
 
-.iletisim-satir { margin: 12px 0; font-size: 14px; }
-.iletisim-satir b {
-    display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .6px;
-    color: var(--gri); margin-bottom: 3px;
-}
-.iletisim-satir a { color: var(--koyu); font-weight: 600; }
-.iletisim-satir a:hover { color: var(--kirmizi); }
-
-.iletisim-butonlar { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
-.btn.bos-koyu { background: #fff; color: var(--koyu); border-color: var(--cizgi); }
-.btn.bos-koyu:hover { border-color: var(--koyu); }
-
-.iletisim-link {
-    display: inline-block; margin-top: 12px; font-size: 14px; font-weight: 600;
-    border-bottom: 2px solid var(--kirmizi); padding-bottom: 2px;
-}
-
-/* Sağ sütun: form */
-.iletisim-form h2 { font-size: 26px; margin-bottom: 6px; }
-.iletisim-form-not { color: var(--gri); font-size: 14px; margin-bottom: 24px; }
-
-.iletisim-form .form-grup { margin-bottom: 18px; }
-.iletisim-form label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--koyu); }
-.iletisim-form input[type="text"],
-.iletisim-form input[type="email"],
-.iletisim-form input[type="tel"],
-.iletisim-form textarea {
-    width: 100%; padding: 12px 14px;
-    border: 1px solid var(--cizgi); border-radius: 6px;
-    font-family: inherit; font-size: 15px; color: var(--koyu); background: #fff;
-}
-.iletisim-form input:focus,
-.iletisim-form textarea:focus { outline: none; border-color: var(--koyu); }
-.iletisim-form textarea { resize: vertical; min-height: 110px; }
-
-.kvkk { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--gri); margin: 4px 0 20px; line-height: 1.5; cursor: pointer; }
-.kvkk input { margin-top: 3px; flex-shrink: 0; }
 .zorunlu { color: var(--kirmizi); }
-
-.iletisim-gonder { min-width: 170px; }
-.form-durum { margin-top: 14px; font-size: 14px; line-height: 1.5; min-height: 20px; }
+.form-durum { margin-top: 16px; font-size: 14px; line-height: 1.5; min-height: 20px; }
 .form-durum.hata { color: #b91c1c; }
 .form-durum.ok { color: #15803d; }
 
+/* Sol sütun */
+.kb-kart { background: #f2f2f2; padding: 34px 30px; display: flex; gap: 22px; align-items: center; }
+.kb-ikon {
+    width: 88px; height: 88px; border-radius: 50%; background: #e7e7e7;
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+}
+.kb-kart h3 { font-size: 20px; font-weight: 600; line-height: 1.3; color: #111; margin-bottom: 10px; }
+.kb-kart p { font-size: 14px; color: #666; line-height: 1.6; margin-bottom: 16px; }
+
+.kb-link {
+    display: inline-block; font-size: 12.5px; font-weight: 600; letter-spacing: 1px;
+    text-transform: uppercase; color: #111; border-bottom: 1px solid #111; padding-bottom: 3px;
+}
+.kb-link:hover { color: var(--kirmizi); border-color: var(--kirmizi); }
+
+.kb-bilgi { margin-top: 26px; }
+.kb-satir { padding: 14px 0; border-bottom: 1px solid #e8e8e8; }
+.kb-satir:last-child { border-bottom: 0; }
+.kb-etiket { display: block; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #888; margin-bottom: 4px; }
+.kb-satir p { font-size: 15px; color: #222; line-height: 1.5; }
+.kb-satir a { color: #222; font-weight: 600; }
+.kb-satir a:hover { color: var(--kirmizi); }
+.kb-butonlar { display: flex; gap: 26px; margin-top: 18px; flex-wrap: wrap; }
+
 @media (max-width: 860px) {
-    .iletisim-baslik { padding: 40px 0 24px; }
-    .iletisim-icerik { grid-template-columns: 1fr; gap: 28px; padding: 28px 0 50px; }
-    .iletisim-form h2 { font-size: 22px; }
-    .iletisim-butonlar .btn { flex: 1; }
+    .kb-sayfa { padding: 36px 0 60px; }
+    .kb-grid { grid-template-columns: 1fr; gap: 34px; }
+    .kb-yan { padding-top: 0; }
+    .kb-form h1 { margin-bottom: 28px; }
+    .kb-alt { flex-direction: column; align-items: flex-start; }
+    .kb-gonder { width: 100%; }
+    .kb-kart { padding: 24px 20px; gap: 16px; }
+    .kb-ikon { width: 64px; height: 64px; }
+    .kb-kart h3 { font-size: 17px; }
 }

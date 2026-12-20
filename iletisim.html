@@ -30,74 +30,80 @@
     </div></header>
 
     <main>
-        <section class="iletisim-baslik">
-            <div class="kap">
-                <h1>Size nasıl yardımcı olabiliriz?</h1>
-                <p>Aklınıza takılan her şeyi sorun. Formu doldurup gönderin ya da doğrudan WhatsApp'tan yazın — en kısa sürede dönüş yapalım.</p>
-            </div>
-        </section>
+        <section class="kb-sayfa">
+            <div class="kap kb-grid">
 
-        <section class="kap iletisim-icerik">
-
-            <aside class="iletisim-yan">
-                <div class="iletisim-kart">
-                    <h3>Mağazamız</h3>
-                    <p data-ayar="adres"></p>
-
-                    <p class="iletisim-satir">
-                        <b>Telefon</b>
-                        <a id="telLink" href="#"></a>
-                    </p>
-                    <p class="iletisim-satir">
-                        <b>Çalışma Saatleri</b>
-                        <span data-ayar="saatler"></span>
-                    </p>
-
-                    <div class="iletisim-butonlar">
-                        <a id="waBtn" class="btn" href="#" target="_blank" rel="noopener">WhatsApp'tan Yaz</a>
-                        <a id="telBtn" class="btn bos-koyu" href="#">Hemen Ara</a>
+                <aside class="kb-yan">
+                    <div class="kb-kart">
+                        <div class="kb-ikon" aria-hidden="true">
+                            <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#d20a17" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 9l1.5-4.5h15L21 9"/>
+                                <path d="M4 9v10h16V9"/>
+                                <path d="M9 19v-5h6v5"/>
+                            </svg>
+                        </div>
+                        <div class="kb-kart-yazi">
+                            <h3>Mağazamızı ziyaret etmek ister misiniz?</h3>
+                            <p>Ürünleri yerinde görmek için buyurun. Adres, telefon ve çalışma saatlerimiz aşağıda.</p>
+                            <a id="haritaLink" class="kb-link" href="#" target="_blank" rel="noopener">Haritada Aç</a>
+                        </div>
                     </div>
+
+                    <div class="kb-bilgi">
+                        <div class="kb-satir">
+                            <span class="kb-etiket">Adres</span>
+                            <p data-ayar="adres"></p>
+                        </div>
+                        <div class="kb-satir">
+                            <span class="kb-etiket">Telefon</span>
+                            <p><a id="telLink" href="#"></a></p>
+                        </div>
+                        <div class="kb-satir">
+                            <span class="kb-etiket">Çalışma Saatleri</span>
+                            <p data-ayar="saatler"></p>
+                        </div>
+                    </div>
+
+                    <div class="kb-butonlar">
+                        <a id="waBtn" class="kb-link" href="#" target="_blank" rel="noopener">WhatsApp'tan Yaz</a>
+                        <a id="telBtn" class="kb-link" href="#">Hemen Ara</a>
+                    </div>
+                </aside>
+
+                <div class="kb-form">
+                    <h1>Size nasıl yardımcı olabiliriz?</h1>
+
+                    <form id="iletisimForm" novalidate>
+                        <div class="kb-alan">
+                            <label for="ad">Adınızı giriniz</label>
+                            <input id="ad" name="ad" type="text" autocomplete="name" required>
+                        </div>
+                        <div class="kb-alan">
+                            <label for="eposta">E-posta adresinizi giriniz</label>
+                            <input id="eposta" name="eposta" type="email" autocomplete="email" required>
+                        </div>
+                        <div class="kb-alan">
+                            <label for="telefon">Telefon</label>
+                            <input id="telefon" name="telefon" type="tel" autocomplete="tel" inputmode="tel">
+                        </div>
+                        <div class="kb-alan">
+                            <label for="mesaj">Size nasıl yardımcı olabiliriz?</label>
+                            <textarea id="mesaj" name="mesaj" rows="3" required></textarea>
+                        </div>
+
+                        <div class="kb-alt">
+                            <label class="kb-kvkk">
+                                <input type="checkbox" id="kvkk" required>
+                                <span>KVKK ile ilişkin beyan ve rıza onay formunu okudum, onaylıyorum. <span class="zorunlu">*</span></span>
+                            </label>
+                            <button type="submit" class="kb-gonder">GÖNDER</button>
+                        </div>
+
+                        <p id="formDurum" class="form-durum" role="status"></p>
+                    </form>
                 </div>
 
-                <div class="iletisim-kart kucuk">
-                    <h3>Mağazaya gelmek ister misiniz?</h3>
-                    <p>Ürünleri yerinde görmek için buyurun. Adresimiz yukarıda; yol tarifi için haritayı açabilirsiniz.</p>
-                    <a id="haritaLink" class="iletisim-link" href="#" target="_blank" rel="noopener">Haritada aç →</a>
-                </div>
-            </aside>
-
-            <div class="iletisim-form">
-                <h2>Mesaj gönderin</h2>
-                <p class="iletisim-form-not">Formu doldurun, mesajınız WhatsApp üzerinden bize ulaşsın.</p>
-
-                <form id="iletisimForm" novalidate>
-                    <div class="form-grup">
-                        <label for="ad">Adınız</label>
-                        <input id="ad" name="ad" type="text" autocomplete="name" required>
-                    </div>
-                    <div class="form-grup">
-                        <label for="eposta">E-posta adresiniz</label>
-                        <input id="eposta" name="eposta" type="email" autocomplete="email" required>
-                    </div>
-                    <div class="form-grup">
-                        <label for="telefon">Telefon</label>
-                        <input id="telefon" name="telefon" type="tel" autocomplete="tel" inputmode="tel">
-                    </div>
-                    <div class="form-grup">
-                        <label for="mesaj">Nasıl yardımcı olabiliriz?</label>
-                        <textarea id="mesaj" name="mesaj" rows="4" required></textarea>
-                    </div>
-
-                    <label class="kvkk">
-                        <input type="checkbox" id="kvkk" required>
-                        <span>KVKK ile ilişkin beyan ve rıza onay formunu okudum, onaylıyorum. <span class="zorunlu">*</span></span>
-                    </label>
-
-                    <button type="submit" class="btn iletisim-gonder">Gönder</button>
-                    <p id="formDurum" class="form-durum" role="status"></p>
-                </form>
             </div>
-
         </section>
     </main>
 
