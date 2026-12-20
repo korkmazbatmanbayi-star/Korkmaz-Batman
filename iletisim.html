@@ -22,8 +22,7 @@
         <button class="menu-btn" id="menuBtn" aria-label="Menü">☰</button>
         <nav id="menu">
             <a href="index.html">Anasayfa</a>
-            <a href="index.html#kategoriler">Kategoriler</a>
-            <a href="kategoriler.html">Tüm Ürünler</a>
+            <span id="menuKategoriler"></span>
             <a href="iletisim.html" class="aktif">Bize Ulaşın</a>
         </nav>
         <a href="kategoriler.html" class="btn">Ürünleri Gör</a>
@@ -177,12 +176,14 @@
             // 3) Yerel taslak
             const taslak = canli ? {} : {
                 ayarlar: oku("korkmazAyarlar"),
-                iletisimUst: oku("korkmazIletisimUst")
+                iletisimUst: oku("korkmazIletisimUst"),
+                kategoriler: oku("korkmazKategoriler")
             };
 
             return {
                 ayarlar: Object.assign({}, AYARLAR_VARSAYILAN, veri.ayarlar || {}, taslak.ayarlar || {}),
-                iletisimUst: Object.assign({}, ILETISIM_VARSAYILAN, veri.iletisimUst || {}, taslak.iletisimUst || {})
+                iletisimUst: Object.assign({}, ILETISIM_VARSAYILAN, veri.iletisimUst || {}, taslak.iletisimUst || {}),
+                kategoriler: veri.kategoriler || taslak.kategoriler || []
             };
         }
 
@@ -265,6 +266,19 @@
             durumEl.className = "form-durum ok";
         }
 
+        function temizle(deger) {
+            return String(deger ?? "").replace(/[&<>"']/g, c =>
+                ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        }
+
+        function menuyuCiz(kategoriler) {
+            const alan = document.getElementById("menuKategoriler");
+            if (!alan) return;
+            alan.innerHTML = (kategoriler || []).map(k =>
+                `<a href="kategoriler.html?kat=${encodeURIComponent(k.isim)}">${temizle(k.isim)}</a>`
+            ).join("");
+        }
+
         function iletisimUstYaz(iu) {
             if (!iu) return;
             const hero = $("kbHero");
@@ -281,6 +295,7 @@
             const veri = await verileriGetir();
             ayarlar = veri.ayarlar;
             ayarlariYaz();
+            menuyuCiz(veri.kategoriler);
             iletisimUstYaz(veri.iletisimUst);
 
             $("iletisimForm").addEventListener("submit", gonder);

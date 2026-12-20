@@ -429,3 +429,7 @@ nav a.aktif { color: var(--kirmizi); border-bottom: 2px solid var(--kirmizi); pa
     .kb-hero-cizgi { width: 48px; }
     .kb-foto img { height: 200px; }
 }
+
+
+/* Menü: kategori linkleri (span iceriği flex öğeleri gibi davransın) */
+#menuKategoriler { display: contents; }

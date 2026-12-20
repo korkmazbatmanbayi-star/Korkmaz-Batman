@@ -21,8 +21,7 @@
         <a href="index.html" class="logo">KORKMAZ <span>BATMAN</span></a>
         <button class="menu-btn" id="menuBtn" aria-label="Menü">☰</button>
         <nav id="menu">
-            <a href="index.html#kategoriler">Kategoriler</a>
-            <a href="kategoriler.html">Tüm Ürünler</a>
+            <span id="menuKategoriler"></span>
             <a href="index.html#dinamik-bolumler">Kurumsal</a>
             <a href="iletisim.html">Bize Ulaşın</a>
         </nav>
@@ -190,6 +189,15 @@
         function fiyatDegeri(u) {
             const n = Number(u.fiyat);
             return n > 0 ? n : 1e12; // fiyatı olmayanlar en sona
+        }
+
+        // ========== MENÜ: kategori linkleri ==========
+        function menuyuCiz(liste) {
+            const alan = $("menuKategoriler");
+            if (!alan) return;
+            alan.innerHTML = (liste || []).map(k =>
+                `<a href="kategoriler.html?kat=${encodeURIComponent(k.isim)}">${temizle(k.isim)}</a>`
+            ).join("");
         }
 
         // ---- Filtre butonları ----
@@ -365,6 +373,7 @@
             ayarlar = veri.ayarlar;
 
             ayarlariYaz();
+            menuyuCiz(kategoriler);
 
             // Bağlantıdan gelen kategori: kategoriler.html?kat=Pişirme
             const kat = new URLSearchParams(location.search).get("kat");
