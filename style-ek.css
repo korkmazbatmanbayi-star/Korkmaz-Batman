@@ -433,3 +433,36 @@ nav a.aktif { color: var(--kirmizi); border-bottom: 2px solid var(--kirmizi); pa
 
 /* Menü: kategori linkleri (span iceriği flex öğeleri gibi davransın) */
 #menuKategoriler { display: contents; }
+
+
+/* ==========================================
+   YASAL SAYFALAR (KVKK, Çerez, İade)
+   ========================================== */
+.yasal { max-width: 860px; margin: 0 auto; padding: 54px 0 70px; }
+.yasal h1 { font-size: clamp(26px, 3.4vw, 38px); line-height: 1.2; margin-bottom: 8px; }
+.yasal .yasal-tarih { color: var(--gri); font-size: 13px; margin-bottom: 30px; }
+.yasal h2 { font-size: 20px; margin: 32px 0 12px; }
+.yasal p, .yasal li { color: #374151; font-size: 15px; line-height: 1.75; }
+.yasal p { margin-bottom: 12px; }
+.yasal ul, .yasal ol { margin: 0 0 14px 22px; }
+.yasal li { margin-bottom: 6px; }
+.yasal strong { color: var(--koyu); }
+.yasal a { color: var(--kirmizi); text-decoration: underline; }
+.yasal code { background: var(--acik); padding: 1px 6px; border-radius: 4px; font-size: 13px; }
+.yasal .yasal-kutu { background: var(--acik); border-left: 3px solid var(--kirmizi); padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 18px 0; }
+.yasal .yasal-kutu p:last-child { margin-bottom: 0; }
+.yasal table { width: 100%; border-collapse: collapse; margin: 14px 0 18px; font-size: 14px; }
+.yasal th, .yasal td { border: 1px solid var(--cizgi); padding: 10px 12px; text-align: left; vertical-align: top; }
+.yasal th { background: var(--acik); }
+
+.footer-linkler { margin-top: 10px; font-size: 12.5px; }
+.footer-linkler a { color: #d1d5db; text-decoration: underline; text-underline-offset: 2px; }
+.footer-linkler a:hover { color: #fff; }
+.footer-linkler span { margin: 0 7px; color: #6b7280; }
+
+@media (max-width: 860px) {
+    .yasal { padding: 34px 0 50px; }
+    .yasal h2 { font-size: 18px; }
+    .yasal table { font-size: 12.5px; }
+    .yasal th, .yasal td { padding: 8px; }
+}
