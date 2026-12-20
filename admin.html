@@ -250,19 +250,28 @@
 
             veri = veri || {};
 
-            const urunler = (veri.urunler || oku("korkmazUrunler") || []).map((u, i) => ({
+            // Yerel modda: bu tarayıcıda önceden kaydedilmiş taslak varsa veri.json'a tercih et
+            const taslak = yerelMod ? {
+                urunler: oku("korkmazUrunler"),
+                kategoriler: oku("korkmazKategoriler"),
+                dinamikBolumler: oku("korkmazDinamik"),
+                ayarlar: oku("korkmazAyarlar"),
+                heroSlaytlar: oku("korkmazHero")
+            } : {};
+
+            const urunler = (taslak.urunler || veri.urunler || []).map((u, i) => ({
                 ...u, id: u.id || "u" + i, kategori: u.kategori || "Genel"
             }));
 
-            const kategoriler = veri.kategoriler || oku("korkmazKategoriler") || KATEGORILER;
+            const kategoriler = taslak.kategoriler || veri.kategoriler || KATEGORILER;
 
-            const dinamikBolumler = veri.dinamikBolumler || oku("korkmazDinamik") || [];
+            const dinamikBolumler = taslak.dinamikBolumler || veri.dinamikBolumler || [];
 
-            const ayarlar = Object.assign({}, AYARLAR, veri.ayarlar || {}, oku("korkmazAyarlar") || {});
+            const ayarlar = Object.assign({}, AYARLAR, veri.ayarlar || {}, taslak.ayarlar || {});
 
-            const heroSlaytlar = Array.isArray(veri.heroSlaytlar)
-                ? veri.heroSlaytlar
-                : (oku("korkmazHero") || []);
+            const heroSlaytlar = Array.isArray(taslak.heroSlaytlar)
+                ? taslak.heroSlaytlar
+                : (Array.isArray(veri.heroSlaytlar) ? veri.heroSlaytlar : []);
 
             return { urunler, kategoriler, dinamikBolumler, ayarlar, heroSlaytlar };
         }

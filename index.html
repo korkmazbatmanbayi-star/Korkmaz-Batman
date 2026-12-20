@@ -139,12 +139,13 @@
 
         async function verileriGetir() {
             let veri = null;
+            let canli = false;
 
             // 1) Firebase Firestore (canlı veri — admin'de kaydedince anında güncellenir)
             if (typeof FB !== "undefined" && FB && FB.hazir) {
                 try {
                     const f = await FB.veriYukle();
-                    if (f && Array.isArray(f.urunler)) veri = f;
+                    if (f && Array.isArray(f.urunler)) { veri = f; canli = true; }
                 } catch (e) {
                     console.warn("Firebase okunamadı, yedeğe geçiliyor:", e && (e.code || e.message));
                 }
@@ -160,17 +161,29 @@
 
             veri = veri || {};
 
-            const urunler = (veri.urunler || oku("korkmazUrunler") || []).map((u, i) => ({
+            // 3) Yerel taslak: admin'in bu tarayıcıda kaydettiği, henüz yayınlanmamış veri
+            //    (Firebase çalışmıyorsa önceliklidir; canlı veri varsa kullanılmaz)
+            const taslak = canli ? {} : {
+                urunler: oku("korkmazUrunler"),
+                kategoriler: oku("korkmazKategoriler"),
+                dinamikBolumler: oku("korkmazDinamik"),
+                ayarlar: oku("korkmazAyarlar"),
+                heroSlaytlar: oku("korkmazHero")
+            };
+
+            const urunler = (taslak.urunler || veri.urunler || []).map((u, i) => ({
                 ...u, id: u.id || "u" + i, kategori: u.kategori || "Genel"
             }));
 
-            const kategoriler = veri.kategoriler || oku("korkmazKategoriler") || KATEGORILER_VARSAYILAN;
+            const kategoriler = taslak.kategoriler || veri.kategoriler || KATEGORILER_VARSAYILAN;
 
-            const dinamikBolumler = veri.dinamikBolumler || oku("korkmazDinamik") || [];
+            const dinamikBolumler = taslak.dinamikBolumler || veri.dinamikBolumler || [];
 
-            const ayarlar = Object.assign({}, AYARLAR_VARSAYILAN, veri.ayarlar || {}, oku("korkmazAyarlar") || {});
+            const ayarlar = Object.assign({}, AYARLAR_VARSAYILAN, veri.ayarlar || {}, taslak.ayarlar || {});
 
-            const heroSlaytlar = Array.isArray(veri.heroSlaytlar) ? veri.heroSlaytlar : [];
+            const heroSlaytlar = Array.isArray(taslak.heroSlaytlar)
+                ? taslak.heroSlaytlar
+                : (Array.isArray(veri.heroSlaytlar) ? veri.heroSlaytlar : []);
 
             return { urunler, kategoriler, dinamikBolumler, ayarlar, heroSlaytlar };
         }
