@@ -219,6 +219,29 @@
                     <input id="yukle" type="file" accept=".json">
                 </div>
             </div>
+
+            <div class="prof-form">
+                <h3>GitHub ile Otomatik Yayın (geçici)</h3>
+                <p style="font-size:14px; color:#8b949e; margin-bottom:15px;">
+                    Firebase askıda olduğu sürece: token girersen <b>"Kaydet ve Yayınla"</b> veriyi doğrudan GitHub'daki
+                    <b>veri.json</b>'a yazar (indir/yükle gerekmez) ve bilgisayardan seçtiğin fotoğraflar repoya yüklenip
+                    <b>gerçek bir link</b> olur. Token yalnızca bu tarayıcıda saklanır, repoya yazılmaz.
+                </p>
+                <div class="form-grup">
+                    <label>GitHub Token (Contents: Read and write)</label>
+                    <input id="ghToken" type="password" placeholder="github_pat_..." autocomplete="off">
+                </div>
+                <div class="form-row">
+                    <div class="form-grup"><label>Depo</label><input id="ghRepo" placeholder="kullanici/repo"></div>
+                    <div class="form-grup"><label>Dal</label><input id="ghBranch" placeholder="main"></div>
+                </div>
+                <div class="form-grup">
+                    <label>Görsel klasörü</label>
+                    <input id="ghKlasor" placeholder="gorseller">
+                </div>
+                <button type="button" class="btn-primary" id="ghKaydet" style="background:#1f6feb;">Kaydet</button>
+                <p id="ghDurum" class="admin-ipucu"></p>
+            </div>
         </div>
     </div>
 
@@ -380,8 +403,20 @@
                 const ok = yaz("korkmazUrunler", urunler) && yaz("korkmazKategoriler", kategoriler) &&
                            yaz("korkmazDinamik", dinamikBolumler) && yaz("korkmazAyarlar", ayarlar) &&
                            yaz("korkmazHero", heroSlaytlar) && yaz("korkmazIletisimUst", iletisimUst);
-                if (ok && !sessiz) durum("Yerel taslak kaydedildi. Siteye yansıması için veri.json indirip yükleyin.", "uyari");
-                return ok;
+                if (!ok) return false;
+
+                if (ghHazirMi()) {
+                    try {
+                        await ghVeriYayinla();
+                        if (!sessiz) durum("Yayınlandı ✓ (GitHub) — site ~1 dakika içinde güncellenir.", "ok");
+                    } catch (e) {
+                        if (!sessiz) durum("Yerel kaydedildi ama GitHub'a yayınlanamadı: " + (e.message || e), "hata");
+                    }
+                    return true;
+                }
+
+                if (!sessiz) durum("Yerel taslak kaydedildi. Siteye yansıması için veri.json indirip yükleyin.", "uyari");
+                return true;
             }
             try {
                 await FB.veriKaydet({ ayarlar, kategoriler, urunler, dinamikBolumler, heroSlaytlar, iletisimUst });
@@ -622,17 +657,143 @@
             });
         }
 
-        // Dosyayı küçültür -> Storage'a yükler -> indirme URL'i döner (yerel modda dataURL)
+        // ---------- GitHub (geçici yayın + görsel yükleme) ----------
+        function ghAyar() {
+            const a = oku("korkmazGh") || {};
+            return {
+                token: String(a.token || "").trim(),
+                repo: String(a.repo || "korkmazbatmanbayi-star/Korkmaz-Batman").trim(),
+                branch: String(a.branch || "main").trim(),
+                klasor: String(a.klasor || "gorseller").trim().replace(/^\/+|\/+$/g, "")
+            };
+        }
+
+        function ghHazirMi() {
+            return !!ghAyar().token;
+        }
+
+        function blobBase64(blob) {
+            return new Promise((res, rej) => {
+                const okuyucu = new FileReader();
+                okuyucu.onload = () => {
+                    const s = String(okuyucu.result || "");
+                    res(s.slice(s.indexOf(",") + 1));
+                };
+                okuyucu.onerror = rej;
+                okuyucu.readAsDataURL(blob);
+            });
+        }
+
+        async function ghGorselYukle(blob, yol) {
+            const a = ghAyar();
+            const tamYol = a.klasor ? a.klasor + "/" + yol : yol;
+            const cevap = await fetch(
+                "https://api.github.com/repos/" + a.repo + "/contents/" +
+                tamYol.split("/").map(encodeURIComponent).join("/"),
+                {
+                    method: "PUT",
+                    headers: {
+                        "Authorization": "Bearer " + a.token,
+                        "Accept": "application/vnd.github+json",
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        message: "Görsel: " + yol,
+                        content: await blobBase64(blob),
+                        branch: a.branch
+                    })
+                });
+            if (!cevap.ok) {
+                const hata = await cevap.text().catch(() => "");
+                throw new Error("GitHub " + cevap.status + (hata ? " — " + hata.slice(0, 140) : ""));
+            }
+            return "https://raw.githubusercontent.com/" + a.repo + "/" + a.branch + "/" + tamYol;
+        }
+
+        async function ghVeriYayinla() {
+            const a = ghAyar();
+            const veri = { ayarlar, kategoriler, urunler, dinamikBolumler, heroSlaytlar, iletisimUst };
+            const govde = JSON.stringify(veri, null, 2);
+
+            let sha = null;
+            try {
+                const g = await fetch("https://api.github.com/repos/" + a.repo + "/contents/veri.json?ref=" + encodeURIComponent(a.branch), {
+                    headers: { "Authorization": "Bearer " + a.token, "Accept": "application/vnd.github+json" }
+                });
+                if (g.ok) { const j = await g.json(); sha = j.sha || null; }
+            } catch (e) { }
+
+            const istek = {
+                message: "Admin: veri.json güncellendi",
+                content: await blobBase64(new Blob([govde], { type: "application/json" })),
+                branch: a.branch
+            };
+            if (sha) istek.sha = sha;
+
+            const cevap = await fetch("https://api.github.com/repos/" + a.repo + "/contents/veri.json", {
+                method: "PUT",
+                headers: {
+                    "Authorization": "Bearer " + a.token,
+                    "Accept": "application/vnd.github+json",
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(istek)
+            });
+            if (!cevap.ok) {
+                const hata = await cevap.text().catch(() => "");
+                throw new Error("GitHub " + cevap.status + (hata ? " — " + hata.slice(0, 140) : ""));
+            }
+            return true;
+        }
+
+        function ghFormuDoldur() {
+            if (!$("ghToken")) return;
+            const a = ghAyar();
+            $("ghToken").value = a.token;
+            $("ghRepo").value = a.repo;
+            $("ghBranch").value = a.branch;
+            $("ghKlasor").value = a.klasor;
+            $("ghDurum").textContent = ghHazirMi()
+                ? "Token kayıtlı: " + a.repo + " (" + a.branch + ")"
+                : "Token girilmedi — görseller tarayıcıda tutulur (link oluşmaz).";
+        }
+
+        $("ghKaydet").onclick = () => {
+            yaz("korkmazGh", {
+                token: $("ghToken").value.trim(),
+                repo: $("ghRepo").value.trim() || "korkmazbatmanbayi-star/Korkmaz-Batman",
+                branch: $("ghBranch").value.trim() || "main",
+                klasor: $("ghKlasor").value.trim() || "gorseller"
+            });
+            ghFormuDoldur();
+            durum(ghHazirMi()
+                ? "GitHub ayarı kaydedildi. Yayınlama ve görsel yükleme artık GitHub üzerinden yapılacak."
+                : "GitHub token boş — yerel mod devam ediyor.", ghHazirMi() ? "ok" : "uyari");
+        };
+
+        // Dosyayı küçültür -> Firebase Storage, olmazsa GitHub, o da yoksa tarayıcıda (dataURL)
         async function dosyaResmi(dosya, klasor, ad, maxBoy, kalite) {
             const blob = await kucultBlob(dosya, maxBoy, kalite);
-            if (yerelMod || typeof FB === "undefined" || !FB || !FB.storage) return await blobDataUrl(blob);
-            try {
-                return await FB.resimYukle(blob, `${klasor}/${ad}.jpg`);
-            } catch (e) {
-                alert("Görsel yüklenemedi: " + ((e && (e.code || e.message)) || "bilinmeyen hata") +
-                    "\n\nFirebase Console → Storage → Get Started ile Storage'ı etkinleştirdiniz mi?");
-                throw e;
+
+            if (!yerelMod && typeof FB !== "undefined" && FB && FB.storage) {
+                try {
+                    return await FB.resimYukle(blob, `${klasor}/${ad}.jpg`);
+                } catch (e) {
+                    console.warn("Firebase Storage'a yüklenemedi, yedek yola geçiliyor:", e);
+                }
             }
+
+            if (ghHazirMi()) {
+                try {
+                    return await ghGorselYukle(blob, `${klasor}/${ad}.jpg`);
+                } catch (e) {
+                    alert("Görsel GitHub'a yüklenemedi: " + (e.message || e) +
+                        "\n\nToken'ın 'Contents: Read and write' izni olduğundan ve depo adının doğru olduğundan emin ol.");
+                    throw e;
+                }
+            }
+
+            return await blobDataUrl(blob);
         }
 
         $("urunForm").onsubmit = async e => {
@@ -1188,6 +1349,7 @@
         // ========== BAŞLANGIÇ ==========
         document.addEventListener("DOMContentLoaded", async () => {
             oturumYaz();
+            ghFormuDoldur();
 
             // Giriş ekranı gerekip gerekmediğine karar ver
             const girisGerekli = girisZorla || await authServisiCalisiyor();
