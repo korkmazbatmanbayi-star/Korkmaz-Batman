@@ -328,3 +328,84 @@ body.cekmece-acik { overflow: hidden; }
     .hero-kart-baslik { flex-wrap: wrap; }
     .hero-kart-butonlar { margin-left: 0; width: 100%; }
 }
+
+/* ==========================================
+   BİZE ULAŞIN SAYFASI
+   ========================================== */
+nav a.aktif { color: var(--kirmizi); border-bottom: 2px solid var(--kirmizi); padding-bottom: 2px; }
+
+.iletisim-baslik { padding: 56px 0 34px; border-bottom: 1px solid var(--cizgi); }
+.iletisim-baslik h1 { font-size: clamp(28px, 4vw, 44px); line-height: 1.2; margin-bottom: 10px; }
+.iletisim-baslik p { color: var(--gri); max-width: 620px; }
+
+.iletisim-icerik {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 40px;
+    align-items: start;
+    padding: 40px 0 70px;
+    scroll-margin-top: 90px;
+}
+
+/* Sol sütun: bilgi kartları */
+.iletisim-kart {
+    background: var(--acik);
+    border-top: 3px solid var(--kirmizi);
+    border-radius: 0 0 10px 10px;
+    padding: 24px;
+    margin-bottom: 18px;
+}
+.iletisim-kart h3 { font-size: 17px; margin-bottom: 12px; }
+.iletisim-kart p { font-size: 14px; color: var(--gri); line-height: 1.6; }
+.iletisim-kart.kucuk { border-top-color: var(--koyu); }
+
+.iletisim-satir { margin: 12px 0; font-size: 14px; }
+.iletisim-satir b {
+    display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .6px;
+    color: var(--gri); margin-bottom: 3px;
+}
+.iletisim-satir a { color: var(--koyu); font-weight: 600; }
+.iletisim-satir a:hover { color: var(--kirmizi); }
+
+.iletisim-butonlar { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.btn.bos-koyu { background: #fff; color: var(--koyu); border-color: var(--cizgi); }
+.btn.bos-koyu:hover { border-color: var(--koyu); }
+
+.iletisim-link {
+    display: inline-block; margin-top: 12px; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid var(--kirmizi); padding-bottom: 2px;
+}
+
+/* Sağ sütun: form */
+.iletisim-form h2 { font-size: 26px; margin-bottom: 6px; }
+.iletisim-form-not { color: var(--gri); font-size: 14px; margin-bottom: 24px; }
+
+.iletisim-form .form-grup { margin-bottom: 18px; }
+.iletisim-form label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--koyu); }
+.iletisim-form input[type="text"],
+.iletisim-form input[type="email"],
+.iletisim-form input[type="tel"],
+.iletisim-form textarea {
+    width: 100%; padding: 12px 14px;
+    border: 1px solid var(--cizgi); border-radius: 6px;
+    font-family: inherit; font-size: 15px; color: var(--koyu); background: #fff;
+}
+.iletisim-form input:focus,
+.iletisim-form textarea:focus { outline: none; border-color: var(--koyu); }
+.iletisim-form textarea { resize: vertical; min-height: 110px; }
+
+.kvkk { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--gri); margin: 4px 0 20px; line-height: 1.5; cursor: pointer; }
+.kvkk input { margin-top: 3px; flex-shrink: 0; }
+.zorunlu { color: var(--kirmizi); }
+
+.iletisim-gonder { min-width: 170px; }
+.form-durum { margin-top: 14px; font-size: 14px; line-height: 1.5; min-height: 20px; }
+.form-durum.hata { color: #b91c1c; }
+.form-durum.ok { color: #15803d; }
+
+@media (max-width: 860px) {
+    .iletisim-baslik { padding: 40px 0 24px; }
+    .iletisim-icerik { grid-template-columns: 1fr; gap: 28px; padding: 28px 0 50px; }
+    .iletisim-form h2 { font-size: 22px; }
+    .iletisim-butonlar .btn { flex: 1; }
+}
