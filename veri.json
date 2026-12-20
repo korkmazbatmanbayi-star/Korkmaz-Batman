@@ -198,5 +198,11 @@
       "btn2Yazi": "İletişim",
       "btn2Link": "#iletisim"
     }
-  ]
+  ],
+  "iletisimUst": {
+    "gorsel": "https://images.unsplash.com/photo-1584990347449-a4833c3c1e8a?q=80&w=1800&auto=format&fit=crop",
+    "ustYazi": "Bize Ulaşın",
+    "baslik": "Korkmaz Dünyasına Hoş geldiniz",
+    "altYazi": "50 Yıllık Tecrübe ve Deneyim"
+  }
 }

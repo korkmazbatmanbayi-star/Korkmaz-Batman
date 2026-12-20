@@ -30,21 +30,17 @@
     </div></header>
 
     <main>
-        <section class="kb-hero">
+        <section class="kb-hero" id="kbHero">
             <div class="kap kb-hero-ic">
                 <div class="kb-hero-sol">
                     <span class="kb-hero-cizgi"></span>
-                    <span>Bize Ulaşın</span>
+                    <span id="kbUstYazi">Bize Ulaşın</span>
                 </div>
                 <div class="kb-hero-sag">
-                    <p class="kb-hero-baslik">Korkmaz Dünyasına<br>Hoş geldiniz</p>
-                    <p class="kb-hero-alt">50 Yıllık Tecrübe ve Deneyim</p>
+                    <p class="kb-hero-baslik" id="kbBaslik">Korkmaz Dünyasına Hoş geldiniz</p>
+                    <p class="kb-hero-alt" id="kbAltYazi">50 Yıllık Tecrübe ve Deneyim</p>
                 </div>
             </div>
-        </section>
-
-        <section class="kb-foto">
-            <img src="https://images.unsplash.com/photo-1584990347449-a4833c3c1e8a?q=80&w=1800&auto=format&fit=crop" alt="Korkmaz Batman mağazası">
         </section>
 
         <section class="kb-sayfa">
@@ -143,6 +139,13 @@
             saatler: "Pazartesi - Cumartesi: 09:00 - 19:00"
         };
 
+        const ILETISIM_VARSAYILAN = {
+            gorsel: "https://images.unsplash.com/photo-1584990347449-a4833c3c1e8a?q=80&w=1800&auto=format&fit=crop",
+            ustYazi: "Bize Ulaşın",
+            baslik: "Korkmaz Dünyasına Hoş geldiniz",
+            altYazi: "50 Yıllık Tecrübe ve Deneyim"
+        };
+
         function oku(anahtar) {
             try { return JSON.parse(localStorage.getItem(anahtar)); } catch { return null; }
         }
@@ -172,10 +175,14 @@
             veri = veri || {};
 
             // 3) Yerel taslak
-            const taslak = canli ? {} : { ayarlar: oku("korkmazAyarlar") };
+            const taslak = canli ? {} : {
+                ayarlar: oku("korkmazAyarlar"),
+                iletisimUst: oku("korkmazIletisimUst")
+            };
 
             return {
-                ayarlar: Object.assign({}, AYARLAR_VARSAYILAN, veri.ayarlar || {}, taslak.ayarlar || {})
+                ayarlar: Object.assign({}, AYARLAR_VARSAYILAN, veri.ayarlar || {}, taslak.ayarlar || {}),
+                iletisimUst: Object.assign({}, ILETISIM_VARSAYILAN, veri.iletisimUst || {}, taslak.iletisimUst || {})
             };
         }
 
@@ -258,10 +265,23 @@
             durumEl.className = "form-durum ok";
         }
 
+        function iletisimUstYaz(iu) {
+            if (!iu) return;
+            const hero = $("kbHero");
+            if (iu.gorsel && hero) {
+                hero.style.backgroundImage = "linear-gradient(90deg, rgba(10,42,102,.88), rgba(10,42,102,.55)), url('" +
+                    String(iu.gorsel).replace(/'/g, "") + "')";
+            }
+            if (iu.ustYazi) $("kbUstYazi").textContent = iu.ustYazi;
+            if (iu.baslik) $("kbBaslik").textContent = iu.baslik;
+            if (iu.altYazi) $("kbAltYazi").textContent = iu.altYazi;
+        }
+
         document.addEventListener("DOMContentLoaded", async () => {
             const veri = await verileriGetir();
             ayarlar = veri.ayarlar;
             ayarlariYaz();
+            iletisimUstYaz(veri.iletisimUst);
 
             $("iletisimForm").addEventListener("submit", gonder);
 

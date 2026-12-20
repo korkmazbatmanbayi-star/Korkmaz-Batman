@@ -409,8 +409,10 @@ nav a.aktif { color: var(--kirmizi); border-bottom: 2px solid var(--kirmizi); pa
    ========================================== */
 .kb-hero {
     background: linear-gradient(100deg, #0a2a66 0%, #14518f 55%, #0d3a7e 100%);
+    background-size: cover;
+    background-position: center;
     color: #fff;
-    padding: 66px 0;
+    padding: 96px 0;
 }
 .kb-hero-ic { display: flex; align-items: center; justify-content: space-between; gap: 30px; flex-wrap: wrap; }
 .kb-hero-sol { display: flex; align-items: center; gap: 16px; font-size: 15px; color: #cfe0ff; letter-spacing: .3px; }

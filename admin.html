@@ -35,6 +35,7 @@
             <li><button onclick="sekmeAc('kategoriler', event)">🗂️ Kategori Ayarları</button></li>
             <li><button onclick="sekmeAc('dinamik', event)">📄 Ana Sayfa Bölümleri</button></li>
             <li><button onclick="sekmeAc('hero', event)">🖼️ Hero Slaytları</button></li>
+            <li><button onclick="sekmeAc('iletisim', event)">📞 Bize Ulaşın</button></li>
             <li><button onclick="sekmeAc('ayarlar', event)">⚙️ Site Ayarları</button></li>
             <li><button onclick="sekmeAc('yedek', event)">💾 Yayınla / Yedekle</button></li>
             <li style="margin-top: 20px; border-top: 1px solid #30363d; padding-top: 10px;">
@@ -134,6 +135,47 @@
                     <button type="submit" class="btn-primary" style="margin-top:15px;">Slaytları Kaydet ve Yayınla</button>
                 </form>
                 <button type="button" class="btn-primary" id="heroEkleBtn" style="background:#238636; margin-top:10px;">+ Yeni Slayt Ekle</button>
+            </div>
+        </div>
+
+        <div id="tab-iletisim" class="tab-pane">
+            <div class="admin-header-title">Bize Ulaşın Sayfası</div>
+            <div class="prof-form">
+                <p style="margin-bottom:15px; color:#8b949e;">
+                    "Bize Ulaşın" sayfasının en üstündeki görsel ve üzerindeki yazılar. Hero slaytlarındaki gibi:
+                    bir fotoğraf seç, üzerine yazıları yaz.
+                </p>
+                <form id="iletisimUstForm">
+                    <div class="hero-bolum" style="border-top:0; padding-top:0; margin-top:0;">
+                        <div class="hero-bolum-baslik">📷 Üst Görsel</div>
+                        <div class="hero-onizleme" id="iuOnizleme"></div>
+                        <div class="form-row">
+                            <div class="form-grup">
+                                <label>Bilgisayardan fotoğraf seç</label>
+                                <input id="iuDosya" type="file" accept="image/*">
+                            </div>
+                            <div class="form-grup">
+                                <label>veya görsel adresi (URL)</label>
+                                <input id="iuGorsel" placeholder="https://...">
+                                <small class="admin-ipucu">Dosya seçersen bu adresin yerine o kullanılır.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hero-bolum">
+                        <div class="hero-bolum-baslik">✍️ Üzerindeki Yazılar</div>
+                        <div class="form-row">
+                            <div class="form-grup"><label>Küçük başlık</label><input id="iuUst" placeholder="Örn. Bize Ulaşın"></div>
+                            <div class="form-grup"><label>Alt yazı</label><input id="iuAlt" placeholder="Örn. 50 Yıllık Tecrübe ve Deneyim"></div>
+                        </div>
+                        <div class="form-grup" style="margin-bottom:0;">
+                            <label>Büyük başlık</label>
+                            <input id="iuBaslik" placeholder="Örn. Korkmaz Dünyasına Hoş geldiniz">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary" style="margin-top:20px;">Kaydet ve Yayınla</button>
+                </form>
             </div>
         </div>
 
@@ -256,7 +298,8 @@
                 kategoriler: oku("korkmazKategoriler"),
                 dinamikBolumler: oku("korkmazDinamik"),
                 ayarlar: oku("korkmazAyarlar"),
-                heroSlaytlar: oku("korkmazHero")
+                heroSlaytlar: oku("korkmazHero"),
+                iletisimUst: oku("korkmazIletisimUst")
             } : {};
 
             const urunler = (taslak.urunler || veri.urunler || []).map((u, i) => ({
@@ -273,12 +316,18 @@
                 ? taslak.heroSlaytlar
                 : (Array.isArray(veri.heroSlaytlar) ? veri.heroSlaytlar : []);
 
-            return { urunler, kategoriler, dinamikBolumler, ayarlar, heroSlaytlar };
+            const iletisimUst = Object.assign(
+                { gorsel: "", ustYazi: "", baslik: "", altYazi: "" },
+                (taslak.iletisimUst || veri.iletisimUst || {})
+            );
+
+            return { urunler, kategoriler, dinamikBolumler, ayarlar, heroSlaytlar, iletisimUst };
         }
 
         // ========== ADMIN ==========
         const $ = id => document.getElementById(id);
         let urunler = [], kategoriler = [], dinamikBolumler = [], heroSlaytlar = [], ayarlar = Object.assign({}, AYARLAR);
+        let iletisimUst = { gorsel: "", ustYazi: "", baslik: "", altYazi: "" };
         let duzenlenen = null;
         let yerelMod = false;
         let oturumEmail = "";
@@ -330,12 +379,12 @@
             if (yerelMod || typeof FB === "undefined" || !FB || !FB.hazir) {
                 const ok = yaz("korkmazUrunler", urunler) && yaz("korkmazKategoriler", kategoriler) &&
                            yaz("korkmazDinamik", dinamikBolumler) && yaz("korkmazAyarlar", ayarlar) &&
-                           yaz("korkmazHero", heroSlaytlar);
+                           yaz("korkmazHero", heroSlaytlar) && yaz("korkmazIletisimUst", iletisimUst);
                 if (ok && !sessiz) durum("Yerel taslak kaydedildi. Siteye yansıması için veri.json indirip yükleyin.", "uyari");
                 return ok;
             }
             try {
-                await FB.veriKaydet({ ayarlar, kategoriler, urunler, dinamikBolumler, heroSlaytlar });
+                await FB.veriKaydet({ ayarlar, kategoriler, urunler, dinamikBolumler, heroSlaytlar, iletisimUst });
                 if (!sessiz) durum("Yayınlandı ✓ Değişiklikler sitede anında görünüyor.", "ok");
                 return true;
             } catch (e) {
@@ -411,12 +460,14 @@
             ayarlar = veri.ayarlar;
             dinamikBolumler = veri.dinamikBolumler;
             heroSlaytlar = veri.heroSlaytlar || [];
+            iletisimUst = veri.iletisimUst || iletisimUst;
             yuklendi = true;
             ayarlariFormaYaz();
             kategoriFormuCiz();
             ciz();
             dinamikFormuCiz();
             heroSlaytlariCiz();
+            iletisimUstuCiz();
         }
 
         // ---- Ayarlar ----
@@ -893,7 +944,7 @@
         };
 
         $("indir").onclick = () => {
-            const veri = { ayarlar, kategoriler, urunler, dinamikBolumler, heroSlaytlar };
+            const veri = { ayarlar, kategoriler, urunler, dinamikBolumler, heroSlaytlar, iletisimUst };
             const a = document.createElement("a");
             a.href = URL.createObjectURL(new Blob([JSON.stringify(veri, null, 2)], { type: "application/json" }));
             a.download = "veri.json";
@@ -910,6 +961,7 @@
                 kategoriler = veri.kategoriler;
                 if (Array.isArray(veri.dinamikBolumler)) dinamikBolumler = veri.dinamikBolumler;
                 if (Array.isArray(veri.heroSlaytlar)) heroSlaytlar = veri.heroSlaytlar;
+                if (veri.iletisimUst && typeof veri.iletisimUst === "object") iletisimUst = veri.iletisimUst;
                 if (veri.ayarlar && typeof veri.ayarlar === "object") {
                     ayarlar = Object.assign({}, AYARLAR, veri.ayarlar);
                 }
@@ -919,6 +971,7 @@
                     ciz();
                     dinamikFormuCiz();
                     heroSlaytlariCiz();
+                    iletisimUstuCiz();
                     durum("Yedek geri yüklendi ve yayınlandı.", "ok");
                 }
             } catch { alert("Bu dosya geçerli bir veri.json değil."); }
@@ -1058,6 +1111,48 @@
 
             if (await yayinla()) {
                 heroSlaytlariCiz();
+            }
+        };
+
+        /* ---------- Bize Ulaşın üst görseli ---------- */
+        function iletisimUstuCiz() {
+            if (!$("iuGorsel")) return;
+            $("iuGorsel").value = iletisimUst.gorsel || "";
+            $("iuUst").value = iletisimUst.ustYazi || "";
+            $("iuBaslik").value = iletisimUst.baslik || "";
+            $("iuAlt").value = iletisimUst.altYazi || "";
+            iletisimOnizlemeYaz();
+        }
+
+        function iletisimOnizlemeYaz() {
+            const g = ($("iuGorsel").value || "").trim();
+            const p = $("iuOnizleme");
+            p.style.backgroundImage = g ? "url('" + g.replace(/'/g, "") + "')" : "";
+            p.textContent = g ? "" : "Görsel seçilmedi";
+        }
+
+        $("iuGorsel").addEventListener("input", iletisimOnizlemeYaz);
+
+        $("iletisimUstForm").onsubmit = async e => {
+            e.preventDefault();
+
+            iletisimUst = {
+                gorsel: $("iuGorsel").value.trim(),
+                ustYazi: $("iuUst").value.trim(),
+                baslik: $("iuBaslik").value.trim(),
+                altYazi: $("iuAlt").value.trim()
+            };
+
+            const dosya = $("iuDosya").files[0];
+            if (dosya) {
+                const yerelMi = yerelMod || typeof FB === "undefined" || !FB || !FB.storage;
+                try {
+                    iletisimUst.gorsel = await dosyaResmi(dosya, "iletisim", "ust-" + Date.now(), yerelMi ? 1200 : 1800, 0.82);
+                } catch { return; }
+            }
+
+            if (await yayinla()) {
+                iletisimUstuCiz();
             }
         };
 
