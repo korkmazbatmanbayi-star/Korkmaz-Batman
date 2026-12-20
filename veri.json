@@ -166,5 +166,37 @@
       ],
       "resimler": []
     }
+  ],
+  "heroSlaytlar": [
+    {
+      "gorsel": "https://images.unsplash.com/photo-1584269600464-37b1b58a9fe7?q=80&w=1600&auto=format&fit=crop",
+      "ustYazi": "",
+      "baslik": "Mutfağınız için doğru ürün, Batman'da",
+      "aciklama": "Tencere ve tavadan çaydanlığa, küçük ev aletlerinden sofra takımlarına. Mağazamızda görün, WhatsApp'tan sorun.",
+      "btnYazi": "Kategorileri İncele",
+      "btnLink": "#kategoriler",
+      "btn2Yazi": "Mağazaya Ulaş",
+      "btn2Link": "#iletisim"
+    },
+    {
+      "gorsel": "https://images.unsplash.com/photo-1584990347449-a4833c3c1e8a?q=80&w=1600&auto=format&fit=crop",
+      "ustYazi": "KORKMAZ BATMAN",
+      "baslik": "Korkmaz kalitesiyle tanışın",
+      "aciklama": "Nitelikli çelik tencereler, döküm tavalar ve çaydanlıklar; mağazamızda yakından inceleyebilirsiniz.",
+      "btnYazi": "Pişirme Ürünleri",
+      "btnLink": "kategoriler.html?kat=Pi%C5%9Firme",
+      "btn2Yazi": "Mağazaya Ulaş",
+      "btn2Link": "#iletisim"
+    },
+    {
+      "gorsel": "https://images.unsplash.com/photo-1610701596007-11502861dcfa?q=80&w=1600&auto=format&fit=crop",
+      "ustYazi": "ÇEYİZ HAZIRLIĞI",
+      "baslik": "Sofralarınız için özel seçimler",
+      "aciklama": "Yemek takımlarından çatal bıçak setlerine; ihtiyacınız olan her şeyi tek seferde planlayalım.",
+      "btnYazi": "Sofra Ürünleri",
+      "btnLink": "kategoriler.html?kat=Sofra",
+      "btn2Yazi": "İletişim",
+      "btn2Link": "#iletisim"
+    }
   ]
 }

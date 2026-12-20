@@ -34,6 +34,7 @@
             <li><button class="active" onclick="sekmeAc('urunler', event)">📦 Ürün Yönetimi</button></li>
             <li><button onclick="sekmeAc('kategoriler', event)">🗂️ Kategori Ayarları</button></li>
             <li><button onclick="sekmeAc('dinamik', event)">📄 Ana Sayfa Bölümleri</button></li>
+            <li><button onclick="sekmeAc('hero', event)">🖼️ Hero Slaytları</button></li>
             <li><button onclick="sekmeAc('ayarlar', event)">⚙️ Site Ayarları</button></li>
             <li><button onclick="sekmeAc('yedek', event)">💾 Yayınla / Yedekle</button></li>
             <li style="margin-top: 20px; border-top: 1px solid #30363d; padding-top: 10px;">
@@ -118,6 +119,21 @@
                 <div id="dinamikAlanlari"></div>
                 <button type="button" class="btn-primary" id="bolumEkleBtn" style="background:#238636; margin-top:15px;">+ Yeni Bölüm Ekle</button>
                 <button type="button" class="btn-primary" id="bolumleriKaydetBtn" style="background:#1f6feb; margin-top:10px;">Bölümleri Kaydet ve Yayınla</button>
+            </div>
+        </div>
+
+        <div id="tab-hero" class="tab-pane">
+            <div class="admin-header-title">Hero Slaytları</div>
+            <div class="prof-form">
+                <p style="margin-bottom:15px; color:#8b949e;">
+                    Ana sayfanın en üstündeki dönen görseller. Sıra yukarıdan aşağıya doğrudur; slaytlar 3 saniyede bir otomatik geçer.
+                    Fotoğraf yükleyebilir veya bir görsel adresi (URL) yazabilirsin. Başlık, açıklama ve butonları istediğin gibi değiştir.
+                </p>
+                <form id="heroForm">
+                    <div id="heroAlanlari"></div>
+                    <button type="submit" class="btn-primary" style="margin-top:15px;">Slaytları Kaydet ve Yayınla</button>
+                </form>
+                <button type="button" class="btn-primary" id="heroEkleBtn" style="background:#238636; margin-top:10px;">+ Yeni Slayt Ekle</button>
             </div>
         </div>
 
@@ -244,12 +260,16 @@
 
             const ayarlar = Object.assign({}, AYARLAR, veri.ayarlar || {}, oku("korkmazAyarlar") || {});
 
-            return { urunler, kategoriler, dinamikBolumler, ayarlar };
+            const heroSlaytlar = Array.isArray(veri.heroSlaytlar)
+                ? veri.heroSlaytlar
+                : (oku("korkmazHero") || []);
+
+            return { urunler, kategoriler, dinamikBolumler, ayarlar, heroSlaytlar };
         }
 
         // ========== ADMIN ==========
         const $ = id => document.getElementById(id);
-        let urunler = [], kategoriler = [], dinamikBolumler = [], ayarlar = Object.assign({}, AYARLAR);
+        let urunler = [], kategoriler = [], dinamikBolumler = [], heroSlaytlar = [], ayarlar = Object.assign({}, AYARLAR);
         let duzenlenen = null;
         let yerelMod = false;
         let oturumEmail = "";
@@ -300,12 +320,13 @@
         async function yayinla(sessiz) {
             if (yerelMod || typeof FB === "undefined" || !FB || !FB.hazir) {
                 const ok = yaz("korkmazUrunler", urunler) && yaz("korkmazKategoriler", kategoriler) &&
-                           yaz("korkmazDinamik", dinamikBolumler) && yaz("korkmazAyarlar", ayarlar);
+                           yaz("korkmazDinamik", dinamikBolumler) && yaz("korkmazAyarlar", ayarlar) &&
+                           yaz("korkmazHero", heroSlaytlar);
                 if (ok && !sessiz) durum("Yerel taslak kaydedildi. Siteye yansıması için veri.json indirip yükleyin.", "uyari");
                 return ok;
             }
             try {
-                await FB.veriKaydet({ ayarlar, kategoriler, urunler, dinamikBolumler });
+                await FB.veriKaydet({ ayarlar, kategoriler, urunler, dinamikBolumler, heroSlaytlar });
                 if (!sessiz) durum("Yayınlandı ✓ Değişiklikler sitede anında görünüyor.", "ok");
                 return true;
             } catch (e) {
@@ -380,11 +401,13 @@
             kategoriler = veri.kategoriler;
             ayarlar = veri.ayarlar;
             dinamikBolumler = veri.dinamikBolumler;
+            heroSlaytlar = veri.heroSlaytlar || [];
             yuklendi = true;
             ayarlariFormaYaz();
             kategoriFormuCiz();
             ciz();
             dinamikFormuCiz();
+            heroSlaytlariCiz();
         }
 
         // ---- Ayarlar ----
@@ -540,8 +563,8 @@
         }
 
         // Dosyayı küçültür -> Storage'a yükler -> indirme URL'i döner (yerel modda dataURL)
-        async function dosyaResmi(dosya, klasor, ad) {
-            const blob = await kucultBlob(dosya);
+        async function dosyaResmi(dosya, klasor, ad, maxBoy, kalite) {
+            const blob = await kucultBlob(dosya, maxBoy, kalite);
             if (yerelMod || typeof FB === "undefined" || !FB || !FB.storage) return await blobDataUrl(blob);
             try {
                 return await FB.resimYukle(blob, `${klasor}/${ad}.jpg`);
@@ -861,7 +884,7 @@
         };
 
         $("indir").onclick = () => {
-            const veri = { ayarlar, kategoriler, urunler, dinamikBolumler };
+            const veri = { ayarlar, kategoriler, urunler, dinamikBolumler, heroSlaytlar };
             const a = document.createElement("a");
             a.href = URL.createObjectURL(new Blob([JSON.stringify(veri, null, 2)], { type: "application/json" }));
             a.download = "veri.json";
@@ -877,6 +900,7 @@
                 urunler = veri.urunler;
                 kategoriler = veri.kategoriler;
                 if (Array.isArray(veri.dinamikBolumler)) dinamikBolumler = veri.dinamikBolumler;
+                if (Array.isArray(veri.heroSlaytlar)) heroSlaytlar = veri.heroSlaytlar;
                 if (veri.ayarlar && typeof veri.ayarlar === "object") {
                     ayarlar = Object.assign({}, AYARLAR, veri.ayarlar);
                 }
@@ -885,9 +909,129 @@
                     kategoriFormuCiz();
                     ciz();
                     dinamikFormuCiz();
+                    heroSlaytlariCiz();
                     durum("Yedek geri yüklendi ve yayınlandı.", "ok");
                 }
             } catch { alert("Bu dosya geçerli bir veri.json değil."); }
+        };
+
+        /* ---------- Hero slaytları ---------- */
+        function heroSlaytlariOku() {
+            heroSlaytlar.forEach((s, i) => {
+                const okuEl = (id, alan) => {
+                    const el = $(id + i);
+                    if (!el) return;
+                    s[alan] = el.value.trim();
+                };
+                okuEl("hUst", "ustYazi");
+                okuEl("hBaslik", "baslik");
+                okuEl("hAciklama", "aciklama");
+                okuEl("hGorsel", "gorsel");
+                okuEl("hBtn", "btnYazi");
+                okuEl("hBtnLink", "btnLink");
+                okuEl("hBtn2", "btn2Yazi");
+                okuEl("hBtn2Link", "btn2Link");
+            });
+        }
+
+        function heroSlaytlariCiz() {
+            const alan = $("heroAlanlari");
+            if (!alan) return;
+
+            if (!heroSlaytlar.length) {
+                alan.innerHTML = `<p style="color:#8b949e; font-size:14px;">Henüz slayt yok. "+ Yeni Slayt Ekle" ile başlayın.</p>`;
+                return;
+            }
+
+            alan.innerHTML = heroSlaytlar.map((s, i) => {
+                const gorsel = s.gorsel || "";
+                const onizleme = gorsel
+                    ? `<div class="hero-onizleme" style="background-image:url('${temizle(gorsel)}')"></div>`
+                    : `<div class="hero-onizleme yok">Görsel yok</div>`;
+
+                return `<div class="hero-kart">
+                    <div class="hero-kart-ust">
+                        <b>Slayt ${i + 1}</b>
+                        <span class="hero-kart-butonlar">
+                            <button type="button" onclick="heroSlaytTasi(${i}, -1)" title="Yukarı taşı">↑</button>
+                            <button type="button" onclick="heroSlaytTasi(${i}, 1)" title="Aşağı taşı">↓</button>
+                            <button type="button" onclick="heroSlaytSil(${i})" class="hero-sil">Sil</button>
+                        </span>
+                    </div>
+                    ${onizleme}
+                    <div class="form-row">
+                        <div class="form-grup">
+                            <label>Fotoğraf (bilgisayardan seç)</label>
+                            <input id="hDosya${i}" type="file" accept="image/*">
+                            ${gorsel ? `<small style="color:#28a745;">Mevcut fotoğraf var.</small>` : ""}
+                        </div>
+                        <div class="form-grup">
+                            <label>Fotoğraf adresi (URL)</label>
+                            <input id="hGorsel${i}" value="${temizle(gorsel)}" placeholder="https://...">
+                            <small class="admin-ipucu">Bilgisayardan fotoğraf seçersen bu adresin yerine o kullanılır.</small>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-grup"><label>Küçük başlık (üst yazı)</label><input id="hUst${i}" value="${temizle(s.ustYazi || "")}" placeholder="Örn. ÇEYİZ HAZIRLIĞI"></div>
+                        <div class="form-grup"><label>Büyük başlık</label><input id="hBaslik${i}" value="${temizle(s.baslik || "")}"></div>
+                    </div>
+                    <div class="form-grup"><label>Açıklama</label><textarea id="hAciklama${i}" rows="2">${temizle(s.aciklama || "")}</textarea></div>
+                    <div class="form-row">
+                        <div class="form-grup"><label>1. buton yazısı</label><input id="hBtn${i}" value="${temizle(s.btnYazi || "")}"></div>
+                        <div class="form-grup"><label>1. buton bağlantısı</label><input id="hBtnLink${i}" value="${temizle(s.btnLink || "")}" placeholder="#kategoriler veya kategoriler.html?kat=Sofra"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-grup"><label>2. buton yazısı (boş bırakılabilir)</label><input id="hBtn2${i}" value="${temizle(s.btn2Yazi || "")}"></div>
+                        <div class="form-grup"><label>2. buton bağlantısı</label><input id="hBtn2Link${i}" value="${temizle(s.btn2Link || "")}" placeholder="#iletisim"></div>
+                    </div>
+                </div>`;
+            }).join("");
+        }
+
+        window.heroSlaytSil = function (i) {
+            if (!confirm("Bu slayt silinsin mi?")) return;
+            heroSlaytlariOku();
+            heroSlaytlar.splice(i, 1);
+            heroSlaytlariCiz();
+        };
+
+        window.heroSlaytTasi = function (i, yon) {
+            const j = i + yon;
+            if (j < 0 || j >= heroSlaytlar.length) return;
+            heroSlaytlariOku();
+            const gecici = heroSlaytlar[i];
+            heroSlaytlar[i] = heroSlaytlar[j];
+            heroSlaytlar[j] = gecici;
+            heroSlaytlariCiz();
+        };
+
+        $("heroEkleBtn").onclick = () => {
+            heroSlaytlariOku();
+            heroSlaytlar.push({
+                gorsel: "", ustYazi: "", baslik: "Yeni Slayt", aciklama: "",
+                btnYazi: "Kategorileri İncele", btnLink: "#kategoriler", btn2Yazi: "", btn2Link: ""
+            });
+            heroSlaytlariCiz();
+        };
+
+        $("heroForm").onsubmit = async e => {
+            e.preventDefault();
+            heroSlaytlariOku();
+
+            const yerelMi = yerelMod || typeof FB === "undefined" || !FB || !FB.storage;
+            const maxBoy = yerelMi ? 1200 : 1600;
+
+            for (let i = 0; i < heroSlaytlar.length; i++) {
+                const dosya = $("hDosya" + i) && $("hDosya" + i).files[0];
+                if (!dosya) continue;
+                try {
+                    heroSlaytlar[i].gorsel = await dosyaResmi(dosya, "hero", "slayt-" + i + "-" + Date.now(), maxBoy, 0.8);
+                } catch { return; }
+            }
+
+            if (await yayinla()) {
+                heroSlaytlariCiz();
+            }
         };
 
         /* ---------- Barkod, arama, etiket ---------- */
