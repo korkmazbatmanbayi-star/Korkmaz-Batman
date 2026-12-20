@@ -30,6 +30,23 @@
     </div></header>
 
     <main>
+        <section class="kb-hero">
+            <div class="kap kb-hero-ic">
+                <div class="kb-hero-sol">
+                    <span class="kb-hero-cizgi"></span>
+                    <span>Bize Ulaşın</span>
+                </div>
+                <div class="kb-hero-sag">
+                    <p class="kb-hero-baslik">Korkmaz Dünyasına<br>Hoş geldiniz</p>
+                    <p class="kb-hero-alt">50 Yıllık Tecrübe ve Deneyim</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="kb-foto">
+            <img src="https://images.unsplash.com/photo-1584990347449-a4833c3c1e8a?q=80&w=1800&auto=format&fit=crop" alt="Korkmaz Batman mağazası">
+        </section>
+
         <section class="kb-sayfa">
             <div class="kap kb-grid">
 
@@ -122,7 +139,7 @@
             unvan: "Korkmaz ürünleri satış mağazası",
             telefon: "0488 000 00 00",
             whatsapp: "",
-            adres: "Mağaza adresinizi yazın, Batman",
+            adres: "Gülistan Caddesi, Batman",
             saatler: "Pazartesi - Cumartesi: 09:00 - 19:00"
         };
 
@@ -165,8 +182,19 @@
         const $ = id => document.getElementById(id);
         let ayarlar = Object.assign({}, AYARLAR_VARSAYILAN);
 
+        // Harita adresi: ayarlardaki adres boş/örnekse Gülistan Caddesi, Batman kullanılır
+        function haritaAdresi() {
+            let adres = String(ayarlar.adres || "").trim();
+            if (!adres || /Mağaza adresinizi yazın/i.test(adres)) adres = "Gülistan Caddesi, Batman";
+            if (!/batman/i.test(adres)) adres += ", Batman";
+            return adres;
+        }
+
         function ayarlariYaz() {
-            document.querySelectorAll("[data-ayar]").forEach(el => el.textContent = ayarlar[el.dataset.ayar] || "");
+            const adres = haritaAdresi();
+            document.querySelectorAll("[data-ayar]").forEach(el => {
+                el.textContent = el.dataset.ayar === "adres" ? adres : (ayarlar[el.dataset.ayar] || "");
+            });
 
             const tel = String(ayarlar.telefon || "");
             if ($("ustTelefon")) {
@@ -187,7 +215,7 @@
 
             if ($("haritaLink")) {
                 $("haritaLink").href = "https://www.google.com/maps/search/?api=1&query=" +
-                    encodeURIComponent(ayarlar.adres || ayarlar.magazaAdi || "");
+                    encodeURIComponent(adres);
             }
             if ($("yil")) $("yil").textContent = new Date().getFullYear();
         }

@@ -402,3 +402,28 @@ nav a.aktif { color: var(--kirmizi); border-bottom: 2px solid var(--kirmizi); pa
     .kb-ikon { width: 64px; height: 64px; }
     .kb-kart h3 { font-size: 17px; }
 }
+
+
+/* ==========================================
+   BİZE ULAŞIN: üst bant (hero) + mağaza fotoğrafı
+   ========================================== */
+.kb-hero {
+    background: linear-gradient(100deg, #0a2a66 0%, #14518f 55%, #0d3a7e 100%);
+    color: #fff;
+    padding: 66px 0;
+}
+.kb-hero-ic { display: flex; align-items: center; justify-content: space-between; gap: 30px; flex-wrap: wrap; }
+.kb-hero-sol { display: flex; align-items: center; gap: 16px; font-size: 15px; color: #cfe0ff; letter-spacing: .3px; }
+.kb-hero-cizgi { width: 78px; height: 1px; background: #9db8e6; display: inline-block; }
+.kb-hero-baslik { font-size: clamp(32px, 4.3vw, 54px); font-weight: 700; line-height: 1.16; color: #fff; }
+.kb-hero-alt { font-size: clamp(18px, 2vw, 26px); color: #e8f0ff; margin-top: 12px; font-weight: 400; }
+
+.kb-foto { line-height: 0; }
+.kb-foto img { width: 100%; height: clamp(200px, 32vw, 420px); object-fit: cover; display: block; }
+
+@media (max-width: 860px) {
+    .kb-hero { padding: 44px 0; }
+    .kb-hero-ic { flex-direction: column; align-items: flex-start; gap: 18px; }
+    .kb-hero-cizgi { width: 48px; }
+    .kb-foto img { height: 200px; }
+}
