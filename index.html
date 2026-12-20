@@ -25,7 +25,7 @@
             <a href="#dinamik-bolumler">Kurumsal</a>
             <a href="iletisim.html">Bize Ulaşın</a>
         </nav>
-        <button class="btn" id="listeAc">Sipariş Listem (<b id="adet">0</b>)</button>
+        <a class="btn" id="listeAc" href="kategoriler.html">Online Sipariş (<b id="adet">0</b>)</a>
     </div></header>
 
     <main>
@@ -454,7 +454,6 @@
 
             $("menuBtn").onclick = () => $("menu").classList.toggle("acik");
             $("menu").onclick = () => $("menu").classList.remove("acik");
-            $("listeAc").onclick = cekmeceAc;
             $("listeKapat").onclick = cekmeceKapat;
 
             $("gonder").onclick = () => {
