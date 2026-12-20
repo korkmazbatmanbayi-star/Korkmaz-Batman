@@ -30,13 +30,45 @@
     </div></header>
 
     <main>
-        <section class="hero"><div class="kap">
-            <p class="ust-yazi" data-ayar="unvan"></p>
-            <h1>Mutfağınız için doğru ürün, Batman'da</h1>
-            <p>Tencere ve tavadan çaydanlığa, küçük ev aletlerinden sofra takımlarına. Mağazamızda görün, WhatsApp'tan sorun.</p>
-            <a href="#kategoriler" class="btn">Kategorileri İncele</a>
-            <a href="#iletisim" class="btn bos">Mağazaya Ulaş</a>
-        </div></section>
+        <section class="hero-slider" id="heroSlayt" aria-roledescription="carousel" aria-label="Mağaza tanıtımı">
+            <div class="hero-slaytlar">
+
+                <div class="hero-slayt aktif" style="background-image: linear-gradient(90deg, rgba(17,24,39,.92), rgba(17,24,39,.45)), url('https://images.unsplash.com/photo-1584269600464-37b1b58a9fe7?q=80&w=1600&auto=format&fit=crop')">
+                    <div class="kap">
+                        <p class="ust-yazi" data-ayar="unvan"></p>
+                        <h1>Mutfağınız için doğru ürün, Batman'da</h1>
+                        <p>Tencere ve tavadan çaydanlığa, küçük ev aletlerinden sofra takımlarına. Mağazamızda görün, WhatsApp'tan sorun.</p>
+                        <a href="#kategoriler" class="btn">Kategorileri İncele</a>
+                        <a href="#iletisim" class="btn bos">Mağazaya Ulaş</a>
+                    </div>
+                </div>
+
+                <div class="hero-slayt" style="background-image: linear-gradient(90deg, rgba(17,24,39,.92), rgba(17,24,39,.45)), url('https://images.unsplash.com/photo-1584990347449-a4833c3c1e8a?q=80&w=1600&auto=format&fit=crop')">
+                    <div class="kap">
+                        <p class="ust-yazi">KORKMAZ BATMAN</p>
+                        <h1>Korkmaz kalitesiyle tanışın</h1>
+                        <p>Nitelikli çelik tencereler, döküm tavalar ve çaydanlıklar; mağazamızda yakından inceleyebilirsiniz.</p>
+                        <a href="kategoriler.html?kat=Pi%C5%9Firme" class="btn">Pişirme Ürünleri</a>
+                        <a href="#iletisim" class="btn bos">Mağazaya Ulaş</a>
+                    </div>
+                </div>
+
+                <div class="hero-slayt" style="background-image: linear-gradient(90deg, rgba(17,24,39,.92), rgba(17,24,39,.45)), url('https://images.unsplash.com/photo-1610701596007-11502861dcfa?q=80&w=1600&auto=format&fit=crop')">
+                    <div class="kap">
+                        <p class="ust-yazi">ÇEYİZ HAZIRLIĞI</p>
+                        <h1>Sofralarınız için özel seçimler</h1>
+                        <p>Yemek takımlarından çatal bıçak setlerine; ihtiyacınız olan her şeyi tek seferde planlayalım.</p>
+                        <a href="kategoriler.html?kat=Sofra" class="btn">Sofra Ürünleri</a>
+                        <a href="#iletisim" class="btn bos">İletişim</a>
+                    </div>
+                </div>
+
+            </div>
+
+            <button type="button" class="hero-ok hero-ok-sol" id="heroOnceki" aria-label="Önceki slayt">‹</button>
+            <button type="button" class="hero-ok hero-ok-sag" id="heroSonraki" aria-label="Sonraki slayt">›</button>
+            <div class="hero-noktalar" id="heroNoktalar"></div>
+        </section>
 
         <section class="kap bolum" id="kategoriler">
             <h2>Kategoriler</h2>
@@ -328,6 +360,79 @@
                 whatsapp(mesaj);
             };
         });
+    </script>
+
+    <script>
+        // ========== HERO SLAYTI (3 saniyede bir otomatik + manuel kontrol) ==========
+        (function () {
+            const alan = document.getElementById("heroSlayt");
+            if (!alan) return;
+            const slaytlar = Array.from(alan.querySelectorAll(".hero-slayt"));
+            if (slaytlar.length < 2) return;
+
+            const noktalarAlani = document.getElementById("heroNoktalar");
+            const SURE = 3000;          // milisaniye
+            let aktif = 0;
+            let zamanlayici = null;
+            const hareketAz = window.matchMedia &&
+                window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            // Noktaları oluştur
+            slaytlar.forEach((s, i) => {
+                const n = document.createElement("button");
+                n.type = "button";
+                n.className = "hero-nokta" + (i === 0 ? " aktif" : "");
+                n.setAttribute("aria-label", (i + 1) + ". slayt");
+                n.addEventListener("click", () => { git(i); yenidenBaslat(); });
+                noktalarAlani.appendChild(n);
+            });
+
+            function git(i) {
+                aktif = ((i % slaytlar.length) + slaytlar.length) % slaytlar.length;
+                slaytlar.forEach((s, j) => s.classList.toggle("aktif", j === aktif));
+                Array.from(noktalarAlani.children).forEach((n, j) => n.classList.toggle("aktif", j === aktif));
+            }
+            function sonraki() { git(aktif + 1); }
+            function onceki() { git(aktif - 1); }
+            function baslat() {
+                if (hareketAz || zamanlayici) return;
+                zamanlayici = setInterval(sonraki, SURE);
+            }
+            function durdur() {
+                clearInterval(zamanlayici);
+                zamanlayici = null;
+            }
+            function yenidenBaslat() { durdur(); baslat(); }
+
+            document.getElementById("heroSonraki").addEventListener("click", () => { sonraki(); yenidenBaslat(); });
+            document.getElementById("heroOnceki").addEventListener("click", () => { onceki(); yenidenBaslat(); });
+
+            // Klavye (slayt alanı odaklıyken değil, sayfa genelinde)
+            document.addEventListener("keydown", e => {
+                if (e.key === "ArrowLeft") { onceki(); yenidenBaslat(); }
+                else if (e.key === "ArrowRight") { sonraki(); yenidenBaslat(); }
+            });
+
+            // Dokunmatik kaydırma
+            let baslangicX = null;
+            alan.addEventListener("touchstart", e => {
+                baslangicX = e.touches && e.touches.length ? e.touches[0].clientX : null;
+            }, { passive: true });
+            alan.addEventListener("touchend", e => {
+                if (baslangicX === null) return;
+                const bitisX = e.changedTouches && e.changedTouches.length ? e.changedTouches[0].clientX : baslangicX;
+                const fark = bitisX - baslangicX;
+                if (Math.abs(fark) > 40) { fark < 0 ? sonraki() : onceki(); yenidenBaslat(); }
+                baslangicX = null;
+            }, { passive: true });
+
+            // Sekme arka plana geçince durdur, geri gelince devam et
+            document.addEventListener("visibilitychange", () => {
+                if (document.hidden) durdur(); else { yenidenBaslat(); }
+            });
+
+            baslat();
+        })();
     </script>
 </body>
 </html>
