@@ -275,22 +275,56 @@ body.cekmece-acik { overflow: hidden; }
 }
 
 /* ==========================================
-   ADMIN: Hero slayt kartları
+   ADMIN: Hero slayt kartları (her slayt ayrı kart)
    ========================================== */
-.hero-kart { background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 16px; margin-bottom: 16px; }
-.hero-kart-ust { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; }
-.hero-kart-ust b { color: #fff; font-size: 14px; }
-.hero-kart-butonlar { display: flex; gap: 6px; }
-.hero-kart-butonlar button {
-    background: #30363d; color: #fff; border: none; border-radius: 4px;
-    padding: 4px 10px; cursor: pointer; font-family: inherit; font-size: 12px;
+.hero-kart {
+    background: #0d1117;
+    border: 2px solid #30363d;
+    border-radius: 10px;
+    padding: 22px;
+    margin-bottom: 28px;
 }
-.hero-kart-butonlar button:hover { filter: brightness(1.25); }
-.hero-kart-butonlar .hero-sil { background: #da3633; }
+.hero-kart-baslik {
+    display: flex; align-items: center; gap: 12px;
+    padding-bottom: 14px; margin-bottom: 16px;
+    border-bottom: 1px solid #30363d;
+}
+.hero-kart-no {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--kirmizi); color: #fff;
+    font-weight: 800; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.hero-kart-ad b { display: block; font-size: 17px; color: #fff; }
+.hero-kart-ad small { font-size: 12px; color: #8b949e; }
+.hero-kart-butonlar { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+.hero-kart-butonlar button {
+    background: #21262d; color: #c9d1d9; border: 1px solid #30363d;
+    border-radius: 6px; padding: 6px 10px; cursor: pointer;
+    font-family: inherit; font-size: 12px; white-space: nowrap;
+}
+.hero-kart-butonlar button:hover { background: #30363d; color: #fff; }
+.hero-kart-butonlar .hero-sil { background: #3d1416; border-color: #da3633; color: #f85149; }
+.hero-kart-butonlar .hero-sil:hover { background: #da3633; color: #fff; }
+
 .hero-onizleme {
-    height: 120px; border-radius: 6px; margin-bottom: 12px;
+    height: 170px; border-radius: 8px; margin-bottom: 14px;
     background-color: #161b22; background-size: cover; background-position: center;
     border: 1px solid #30363d;
     display: flex; align-items: center; justify-content: center;
     color: #8b949e; font-size: 13px;
+}
+.hero-onizleme.yok { background-image: none; }
+
+.hero-bolum { border-top: 1px dashed #30363d; padding-top: 14px; margin-top: 6px; }
+.hero-bolum-baslik {
+    font-size: 12px; font-weight: 700; color: #8b949e;
+    text-transform: uppercase; letter-spacing: .6px; margin-bottom: 12px;
+}
+
+@media (max-width: 860px) {
+    .hero-kart { padding: 16px; }
+    .hero-kart-baslik { flex-wrap: wrap; }
+    .hero-kart-butonlar { margin-left: 0; width: 100%; }
 }

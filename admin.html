@@ -947,43 +947,61 @@
                 const gorsel = s.gorsel || "";
                 const onizleme = gorsel
                     ? `<div class="hero-onizleme" style="background-image:url('${temizle(gorsel)}')"></div>`
-                    : `<div class="hero-onizleme yok">Görsel yok</div>`;
+                    : `<div class="hero-onizleme yok">Görsel seçilmedi</div>`;
 
                 return `<div class="hero-kart">
-                    <div class="hero-kart-ust">
-                        <b>Slayt ${i + 1}</b>
+
+                    <div class="hero-kart-baslik">
+                        <span class="hero-kart-no">${i + 1}</span>
+                        <div class="hero-kart-ad">
+                            <b>Hero Slayt ${i + 1}</b>
+                            <small>Ana sayfada gösterilen ${i + 1}. slayt</small>
+                        </div>
                         <span class="hero-kart-butonlar">
-                            <button type="button" onclick="heroSlaytTasi(${i}, -1)" title="Yukarı taşı">↑</button>
-                            <button type="button" onclick="heroSlaytTasi(${i}, 1)" title="Aşağı taşı">↓</button>
-                            <button type="button" onclick="heroSlaytSil(${i})" class="hero-sil">Sil</button>
+                            <button type="button" onclick="heroSlaytTasi(${i}, -1)" title="Yukarı taşı">↑ Yukarı</button>
+                            <button type="button" onclick="heroSlaytTasi(${i}, 1)" title="Aşağı taşı">↓ Aşağı</button>
+                            <button type="button" onclick="heroSlaytSil(${i})" class="hero-sil">🗑️ Sil</button>
                         </span>
                     </div>
-                    ${onizleme}
-                    <div class="form-row">
-                        <div class="form-grup">
-                            <label>Fotoğraf (bilgisayardan seç)</label>
-                            <input id="hDosya${i}" type="file" accept="image/*">
-                            ${gorsel ? `<small style="color:#28a745;">Mevcut fotoğraf var.</small>` : ""}
+
+                    <div class="hero-bolum">
+                        <div class="hero-bolum-baslik">📷 Görsel</div>
+                        ${onizleme}
+                        <div class="form-row">
+                            <div class="form-grup">
+                                <label>Bilgisayardan fotoğraf seç</label>
+                                <input id="hDosya${i}" type="file" accept="image/*">
+                                ${gorsel ? `<small style="color:#28a745;">Mevcut fotoğraf var.</small>` : ""}
+                            </div>
+                            <div class="form-grup">
+                                <label>veya görsel adresi (URL)</label>
+                                <input id="hGorsel${i}" value="${temizle(gorsel)}" placeholder="https://...">
+                                <small class="admin-ipucu">Dosya seçersen bu adresin yerine o kullanılır.</small>
+                            </div>
                         </div>
-                        <div class="form-grup">
-                            <label>Fotoğraf adresi (URL)</label>
-                            <input id="hGorsel${i}" value="${temizle(gorsel)}" placeholder="https://...">
-                            <small class="admin-ipucu">Bilgisayardan fotoğraf seçersen bu adresin yerine o kullanılır.</small>
+                    </div>
+
+                    <div class="hero-bolum">
+                        <div class="hero-bolum-baslik">✍️ Yazılar</div>
+                        <div class="form-row">
+                            <div class="form-grup"><label>Küçük başlık (üst yazı)</label><input id="hUst${i}" value="${temizle(s.ustYazi || "")}" placeholder="Örn. ÇEYİZ HAZIRLIĞI"></div>
+                            <div class="form-grup"><label>Büyük başlık</label><input id="hBaslik${i}" value="${temizle(s.baslik || "")}"></div>
+                        </div>
+                        <div class="form-grup" style="margin-bottom:0;"><label>Açıklama</label><textarea id="hAciklama${i}" rows="2">${temizle(s.aciklama || "")}</textarea></div>
+                    </div>
+
+                    <div class="hero-bolum">
+                        <div class="hero-bolum-baslik">🔘 Butonlar</div>
+                        <div class="form-row">
+                            <div class="form-grup"><label>1. buton yazısı</label><input id="hBtn${i}" value="${temizle(s.btnYazi || "")}"></div>
+                            <div class="form-grup"><label>1. buton bağlantısı</label><input id="hBtnLink${i}" value="${temizle(s.btnLink || "")}" placeholder="#kategoriler veya kategoriler.html?kat=Sofra"></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-grup" style="margin-bottom:0;"><label>2. buton yazısı (boş bırakılabilir)</label><input id="hBtn2${i}" value="${temizle(s.btn2Yazi || "")}"></div>
+                            <div class="form-grup" style="margin-bottom:0;"><label>2. buton bağlantısı</label><input id="hBtn2Link${i}" value="${temizle(s.btn2Link || "")}" placeholder="#iletisim"></div>
                         </div>
                     </div>
-                    <div class="form-row">
-                        <div class="form-grup"><label>Küçük başlık (üst yazı)</label><input id="hUst${i}" value="${temizle(s.ustYazi || "")}" placeholder="Örn. ÇEYİZ HAZIRLIĞI"></div>
-                        <div class="form-grup"><label>Büyük başlık</label><input id="hBaslik${i}" value="${temizle(s.baslik || "")}"></div>
-                    </div>
-                    <div class="form-grup"><label>Açıklama</label><textarea id="hAciklama${i}" rows="2">${temizle(s.aciklama || "")}</textarea></div>
-                    <div class="form-row">
-                        <div class="form-grup"><label>1. buton yazısı</label><input id="hBtn${i}" value="${temizle(s.btnYazi || "")}"></div>
-                        <div class="form-grup"><label>1. buton bağlantısı</label><input id="hBtnLink${i}" value="${temizle(s.btnLink || "")}" placeholder="#kategoriler veya kategoriler.html?kat=Sofra"></div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-grup"><label>2. buton yazısı (boş bırakılabilir)</label><input id="hBtn2${i}" value="${temizle(s.btn2Yazi || "")}"></div>
-                        <div class="form-grup"><label>2. buton bağlantısı</label><input id="hBtn2Link${i}" value="${temizle(s.btn2Link || "")}" placeholder="#iletisim"></div>
-                    </div>
+
                 </div>`;
             }).join("");
         }
