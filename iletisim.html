@@ -10,6 +10,7 @@
     <meta property="og:type" content="website">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="style-ek.css">
+    <link rel="stylesheet" href="lusion.css">
 </head>
 <body>
     <div class="ustbar"><div class="kap">
@@ -288,7 +289,7 @@
             if (!iu) return;
             const hero = $("kbHero");
             if (iu.gorsel && hero) {
-                hero.style.backgroundImage = "linear-gradient(90deg, rgba(10,42,102,.88), rgba(10,42,102,.55)), url('" +
+                hero.style.backgroundImage = "linear-gradient(100deg, rgba(8,8,10,.9) 0%, rgba(8,8,10,.52) 60%, rgba(8,8,10,.32) 100%), url('" +
                     String(iu.gorsel).replace(/'/g, "") + "')";
             }
             if (iu.ustYazi) $("kbUstYazi").textContent = iu.ustYazi;
@@ -309,5 +310,6 @@
             $("menu").onclick = () => $("menu").classList.remove("acik");
         });
     </script>
+    <script src="lusion.js"></script>
 </body>
 </html>

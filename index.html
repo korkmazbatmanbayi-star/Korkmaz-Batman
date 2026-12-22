@@ -10,6 +10,7 @@
     <meta property="og:type" content="website">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="style-ek.css">
+    <link rel="stylesheet" href="lusion.css">
 </head>
 <body>
     <div class="ustbar"><div class="kap">
@@ -330,7 +331,7 @@
             alan.innerHTML = slaytlar.map((s, i) => {
                 const gorsel = String(s.gorsel || "").trim();
                 const stil = gorsel
-                    ? "background-image: linear-gradient(90deg, rgba(17,24,39,.92), rgba(17,24,39,.45)), url('" + temizle(gorsel) + "')"
+                    ? "background-image: linear-gradient(100deg, rgba(8,8,10,.92) 0%, rgba(8,8,10,.55) 55%, rgba(8,8,10,.25) 100%), url('" + temizle(gorsel) + "')"
                     : "";
                 const btn = s.btnYazi
                     ? `<a href="${temizle(s.btnLink || "#kategoriler")}" class="btn">${temizle(s.btnYazi)}</a>` : "";
@@ -482,5 +483,6 @@
         });
     </script>
 
+    <script src="lusion.js"></script>
 </body>
 </html>
