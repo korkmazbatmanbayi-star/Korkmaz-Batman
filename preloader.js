@@ -23,32 +23,32 @@
     /* ---- Stil ---- */
     var stil = document.createElement("style");
     stil.textContent =
-        "#girisPerde{position:fixed;inset:0;z-index:999999;background:#000;overflow:hidden;" +
-        "font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#f0f1fa;" +
+        "#girisPerde{position:fixed;inset:0;z-index:999999;background:#f0f1fa;overflow:hidden;" +
+        "font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#000;" +
         "display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .75s ease;}" +
         "#girisPerde.gp-gizle{opacity:0;pointer-events:none;}" +
         "#girisPerde::before{content:'';position:absolute;inset:-22%;z-index:0;" +
         "background:" +
-        "radial-gradient(42% 42% at 28% 30%, rgba(26,47,251,.30), transparent 62%)," +
-        "radial-gradient(40% 40% at 74% 70%, rgba(136,50,247,.26), transparent 66%)," +
-        "radial-gradient(30% 30% at 62% 16%, rgba(255,76,65,.14), transparent 70%);" +
+        "radial-gradient(42% 42% at 28% 30%, rgba(26,47,251,.16), transparent 62%)," +
+        "radial-gradient(40% 40% at 74% 70%, rgba(136,50,247,.14), transparent 66%)," +
+        "radial-gradient(30% 30% at 62% 16%, rgba(255,76,65,.10), transparent 70%);" +
         "animation:gpGlow 10s ease-in-out infinite alternate;}" +
         "@keyframes gpGlow{from{transform:scale(1);opacity:.7}to{transform:scale(1.16);opacity:1}}" +
         ".gp-ic{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;" +
         "gap:26px;padding:0 18px;text-align:center;}" +
         ".gp-marka{font-size:clamp(15px,1.8vw,22px);font-weight:700;letter-spacing:.32em;text-indent:.32em;" +
-        "text-transform:uppercase;color:#f0f1fa;line-height:1;transform:scale(.94);transform-origin:center center;}" +
+        "text-transform:uppercase;color:#000;line-height:1;transform:scale(.94);transform-origin:center center;}" +
         ".gp-halka{position:relative;width:clamp(124px,15vw,176px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;}" +
         ".gp-svg{position:absolute;inset:0;width:100%;height:100%;}" +
         ".gp-svg-arc{transition:stroke-dashoffset .2s linear;}" +
         ".gp-don{position:absolute;inset:-15px;border-radius:50%;border:2px solid transparent;" +
-        "border-top-color:#00ffff;border-right-color:rgba(0,255,255,.35);animation:gpDon 1.8s linear infinite;}" +
+        "border-top-color:#1a2ffb;border-right-color:rgba(26,47,251,.35);animation:gpDon 1.8s linear infinite;}" +
         "@keyframes gpDon{to{transform:rotate(360deg)}}" +
         ".gp-yuzde{position:relative;z-index:2;font-size:clamp(30px,4vw,48px);font-weight:800;letter-spacing:-.02em;" +
-        "font-variant-numeric:tabular-nums;color:#f0f1fa;line-height:1;}" +
-        ".gp-yuzde small{font-size:.42em;font-weight:700;color:#ff4c41;margin-left:.06em;vertical-align:.12em;}" +
+        "font-variant-numeric:tabular-nums;color:#000;line-height:1;}" +
+        ".gp-yuzde small{font-size:.42em;font-weight:700;color:#1a2ffb;margin-left:.06em;vertical-align:.12em;}" +
         ".gp-alt{font-size:clamp(12px,1.4vw,15px);font-weight:700;letter-spacing:.34em;text-indent:.34em;" +
-        "text-transform:uppercase;color:rgba(240,241,250,.62);display:inline-flex;align-items:baseline;}" +
+        "text-transform:uppercase;color:rgba(0,0,0,.55);display:inline-flex;align-items:baseline;}" +
         ".gp-noktalar{display:inline-flex;margin-left:.1em;}" +
         ".gp-noktalar i{font-style:normal;opacity:.25;animation:gpNokta 1.2s infinite;}" +
         ".gp-noktalar i:nth-child(2){animation-delay:.2s}" +
@@ -84,7 +84,7 @@
         '<stop offset="70%" stop-color="#ff4c41"/>' +
         '<stop offset="100%" stop-color="#c1ff00"/>' +
         "</linearGradient></defs>" +
-        '<circle cx="60" cy="60" r="52" fill="none" stroke="rgba(240,241,250,.14)" stroke-width="6"/>' +
+        '<circle cx="60" cy="60" r="52" fill="none" stroke="rgba(0,0,0,.12)" stroke-width="6"/>' +
         '<circle class="gp-svg-arc" cx="60" cy="60" r="52" fill="none" stroke="url(#gpGrad)" ' +
         'stroke-width="6" stroke-linecap="round" transform="rotate(-90 60 60)" ' +
         'stroke-dasharray="' + CEVRE.toFixed(2) + '" stroke-dashoffset="' + CEVRE.toFixed(2) + '"/>';
