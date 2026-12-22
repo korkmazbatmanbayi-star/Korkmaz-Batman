@@ -1,11 +1,9 @@
 /* =========================================================
-   KORKMAZ BATMAN — animasyonlu gerçek yükleme ekranı
-   - Harf harf yükselen marka
-   - Dev yüzde sayacı
-   - Kayan yazı şeridi
-   - Üstte ince ilerleme çizgisi
-   - Sayfa gerçekten hazır olunca perde yukarı kayarak açılır
-   <head> içinde, body'den önce yüklenir.
+   KORKMAZ BATMAN — büyüyen yazılı yükleme ekranı
+   Yüzde arttıkça ortadaki "KORKMAZ BATMAN" yazısı büyür.
+   %100 olunca yazı son boyuna ulaşır, perde açılır ve sayfa gelir.
+   Gerçek yükleme: tarayıcı load + görseller + dinamik içerik.
+   <head> içinde yüklenir. JS kapalıysa görünmez.
    ========================================================= */
 (function () {
     "use strict";
@@ -22,27 +20,22 @@
     stil.textContent =
         "#girisPerde{position:fixed;inset:0;z-index:999999;background:#08080a;overflow:hidden;" +
         "font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#f2f1ec;" +
-        "transform:translateY(0);transition:transform .95s cubic-bezier(.76,0,.24,1);}" +
-        "#girisPerde.gp-gizle{transform:translateY(-100%);}" +
-        ".gp-ic{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;" +
-        "transition:transform .95s cubic-bezier(.76,0,.24,1);}" +
-        "#girisPerde.gp-gizle .gp-ic{transform:translateY(-46px);}" +
-        ".gp-ust{position:absolute;top:20px;left:0;right:0;display:flex;justify-content:space-between;padding:0 clamp(18px,4vw,44px);" +
-        "font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.45);z-index:3;}" +
-        ".gp-marka{display:flex;font-weight:800;font-size:clamp(24px,4.6vw,52px);letter-spacing:.18em;text-transform:uppercase;line-height:1;}" +
-        ".gp-marka span{display:inline-block;opacity:0;transform:translateY(130%) rotate(6deg);animation:gpHarf .8s cubic-bezier(.16,1,.3,1) forwards;}" +
-        ".gp-marka span.bos{width:.42em;}" +
-        "@keyframes gpHarf{to{opacity:1;transform:translateY(0) rotate(0);}}" +
-        ".gp-sayi{display:flex;align-items:flex-start;font-size:clamp(72px,16vw,190px);font-weight:700;letter-spacing:-.06em;line-height:.86;" +
-        "font-variant-numeric:tabular-nums;}" +
-        ".gp-sayi small{font-size:.2em;font-weight:600;letter-spacing:0;margin-left:.08em;margin-top:.12em;color:rgba(255,255,255,.55);}" +
-        ".gp-alt{font-size:10px;letter-spacing:.36em;text-transform:uppercase;color:rgba(255,255,255,.38);text-align:center;}" +
+        "display:flex;align-items:center;justify-content:center;" +
+        "opacity:1;transition:opacity .7s ease;}" +
+        "#girisPerde.gp-gizle{opacity:0;pointer-events:none;}" +
+        ".gp-icerik{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:0 16px;text-align:center;}" +
+        ".gp-marka{white-space:nowrap;font-weight:800;font-size:clamp(22px,3.6vw,46px);letter-spacing:.16em;" +
+        "text-transform:uppercase;color:#f2f1ec;line-height:1;" +
+        "transform:scale(.6);transform-origin:center center;will-change:transform;}" +
+        ".gp-yuzde{font-size:clamp(20px,2.4vw,32px);font-weight:600;letter-spacing:.08em;" +
+        "color:#f2f1ec;font-variant-numeric:tabular-nums;}" +
+        ".gp-yuzde span:last-child{color:#ff3b30;}" +
         ".gp-cizgi{position:absolute;left:0;top:0;height:2px;width:100%;background:rgba(255,255,255,.08);z-index:3;}" +
         ".gp-cizgi i{display:block;height:100%;width:0%;background:#ff3b30;transition:width .22s linear;}" +
-        ".gp-marquee{position:absolute;left:0;right:0;bottom:0;border-top:1px solid rgba(255,255,255,.09);overflow:hidden;padding:11px 0;}" +
-        ".gp-marquee-ic{display:flex;width:max-content;animation:gpKay 22s linear infinite;}" +
-        ".gp-marquee span{font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.4);white-space:nowrap;padding-right:40px;}" +
-        "@keyframes gpKay{from{transform:translateX(0)}to{transform:translateX(-50%)}}" +
+        ".gp-ust{position:absolute;top:20px;left:0;right:0;display:flex;justify-content:space-between;" +
+        "padding:0 clamp(18px,4vw,44px);font-size:10px;letter-spacing:.3em;text-transform:uppercase;" +
+        "color:rgba(255,255,255,.42);z-index:3;}" +
+        "#girisPerde.gp-gizle .gp-marka{transition:transform .75s cubic-bezier(.16,1,.3,1);}" +
         "@media (prefers-reduced-motion: reduce){#girisPerde{display:none}}";
     (document.head || document.documentElement).appendChild(stil);
 
@@ -63,57 +56,35 @@
     perde.appendChild(cizgi);
 
     var ic = document.createElement("div");
-    ic.className = "gp-ic";
+    ic.className = "gp-icerik";
 
     var marka = document.createElement("div");
     marka.className = "gp-marka";
-    var kelime = "KORKMAZ BATMAN";
-    for (var k = 0; k < kelime.length; k++) {
-        var harf = document.createElement("span");
-        if (kelime[k] === " ") {
-            harf.className = "bos";
-            harf.style.animationDelay = (k * 26) + "ms";
-            harf.innerHTML = "&nbsp;";
-        } else {
-            harf.textContent = kelime[k];
-            harf.style.animationDelay = (k * 26) + "ms";
-        }
-        marka.appendChild(harf);
-    }
+    marka.textContent = "KORKMAZ BATMAN";
     ic.appendChild(marka);
 
-    var sayiKutu = document.createElement("div");
-    sayiKutu.className = "gp-sayi";
-    var sayiEl = document.createElement("span");
-    sayiEl.textContent = "0";
-    var yuzde = document.createElement("small");
-    yuzde.textContent = "%";
-    sayiKutu.appendChild(sayiEl);
-    sayiKutu.appendChild(yuzde);
-    ic.appendChild(sayiKutu);
-
-    var alt = document.createElement("div");
-    alt.className = "gp-alt";
-    alt.textContent = "Mutfak · Sofra · Küçük Ev Aletleri";
-    ic.appendChild(alt);
+    var yuzdeKutu = document.createElement("div");
+    yuzdeKutu.className = "gp-yuzde";
+    var yuzdeSayi = document.createElement("span");
+    yuzdeSayi.textContent = "0";
+    var yuzdeIsaret = document.createElement("span");
+    yuzdeIsaret.textContent = "%";
+    yuzdeKutu.appendChild(yuzdeSayi);
+    yuzdeKutu.appendChild(yuzdeIsaret);
+    ic.appendChild(yuzdeKutu);
 
     perde.appendChild(ic);
-
-    var mq = document.createElement("div");
-    mq.className = "gp-marquee";
-    mq.setAttribute("aria-hidden", "true");
-    var mqIc = document.createElement("div");
-    mqIc.className = "gp-marquee-ic";
-    var mqMetin = "KORKMAZ BATMAN  ✦  MUTFAK  ✦  SOFRA  ✦  PİŞİRME  ✦  KÜÇÜK EV ALETLERİ  ✦  ";
-    for (var m = 0; m < 4; m++) {
-        var mqSpan = document.createElement("span");
-        mqSpan.textContent = mqMetin;
-        mqIc.appendChild(mqSpan);
-    }
-    mq.appendChild(mqIc);
-    perde.appendChild(mq);
-
     document.documentElement.appendChild(perde);
+
+    /* Yazının erişebileceği en büyük ölçek: ekranı dolduracak kadar */
+    var enBuyukOlcek = 2;
+    function olcekHesapla() {
+        var genislik = marka.scrollWidth || 1;
+        var vw = window.innerWidth || 1200;
+        enBuyukOlcek = Math.min(2.6, Math.max(1.15, (vw * 0.9) / genislik));
+    }
+    olcekHesapla();
+    window.addEventListener("resize", olcekHesapla);
 
     /* ---- Gerçek yükleme durumu ---- */
     var hazirLoad = false;
@@ -163,15 +134,27 @@
         hedef = Math.max(hedef, Math.min(100, y));
     }
 
+    function olcekUygula() {
+        var oran = gosterilen / 100;
+        var olcek = 0.6 + oran * (enBuyukOlcek - 0.6);
+        marka.style.transform = "scale(" + olcek.toFixed(4) + ")";
+        yuzdeSayi.textContent = String(gosterilen);
+        dolgu.style.width = gosterilen + "%";
+    }
+
     function bitir() {
         if (bitti) return;
         bitti = true;
+        /* Yazı son bir kez daha hafifçe büyür, perde açılır */
+        marka.style.transform = "scale(" + (enBuyukOlcek * 1.08).toFixed(4) + ")";
         perde.classList.add("gp-gizle");
         setTimeout(function () {
             if (perde.parentNode) perde.parentNode.removeChild(perde);
             if (stil.parentNode) stil.parentNode.removeChild(stil);
-        }, 1100);
+        }, 850);
     }
+
+    olcekUygula();
 
     var dongu = setInterval(function () {
         hesapla();
@@ -181,16 +164,13 @@
         if (gosterilen > hedef) gosterilen = hedef;
         if (gosterilen > 100) gosterilen = 100;
 
-        sayiEl.textContent = String(gosterilen);
-        dolgu.style.width = gosterilen + "%";
-        /* Sayacın hafif büyümesi */
-        sayiKutu.style.transform = "scale(" + (1 + gosterilen / 100 * 0.05).toFixed(3) + ")";
+        olcekUygula();
 
         if (gosterilen >= 100 && hedef >= 100) {
             clearInterval(dongu);
             var gecen = Date.now() - baslangic;
             var bekle = Math.max(0, EN_AZ - gecen);
-            setTimeout(bitir, bekle + 120);
+            setTimeout(bitir, bekle + 130);
         }
     }, 55);
 })();
