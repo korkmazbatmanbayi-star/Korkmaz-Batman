@@ -1,9 +1,11 @@
 /* =========================================================
-   KORKMAZ BATMAN — büyük "YÜKLENİYOR" kutulu yükleme ekranı
-   - Ortada KORKMAZ BATMAN yazısı (yüzde arttıkça büyür)
-   - Altında büyük çerçeveli kutu:  YÜKLENİYOR  %42
-   - Üstte kırmızı ilerleme çizgisi
-   - %100 olunca perde açılır, sayfa gelir
+   KORKMAZ BATMAN — tasarımlı yükleme ekranı (v5)
+   - Arka plan: yavaşça nefes alan renk ışığı (Lusion paleti)
+   - Üstte KORKMAZ BATMAN (yüzdeyle hafif büyür)
+   - Ortada SVG halka: gradyan ilerleme + dönen dış yay
+   - Halkanın içinde büyük yüzde
+   - Altta "YÜKLENİYOR..." animasyonlu noktalar
+   - %100 olunca perde yumuşakça açılır
    <head> içinde yüklenir. JS kapalıysa görünmez.
    ========================================================= */
 (function () {
@@ -13,32 +15,45 @@
     if (az) return;
 
     var baslangic = Date.now();
-    var EN_AZ = 900;
+    var EN_AZ = 1000;
     var EN_FAZLA = 5000;
+
+    var CEVRE = 2 * Math.PI * 52; // r=52 → 326.7
 
     /* ---- Stil ---- */
     var stil = document.createElement("style");
     stil.textContent =
-        "#girisPerde{position:fixed;inset:0;z-index:999999;background:#000000;overflow:hidden;" +
+        "#girisPerde{position:fixed;inset:0;z-index:999999;background:#000;overflow:hidden;" +
         "font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#f0f1fa;" +
-        "display:flex;align-items:center;justify-content:center;" +
-        "opacity:1;transition:opacity .7s ease;}" +
+        "display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .75s ease;}" +
         "#girisPerde.gp-gizle{opacity:0;pointer-events:none;}" +
-        ".gp-icerik{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;padding:0 18px;text-align:center;}" +
-        ".gp-marka{white-space:nowrap;font-weight:800;font-size:clamp(26px,4.2vw,52px);letter-spacing:.16em;" +
-        "text-transform:uppercase;color:#f0f1fa;line-height:1;" +
-        "transform:scale(.6);transform-origin:center center;will-change:transform;}" +
-        ".gp-kutu{display:inline-flex;align-items:center;gap:clamp(12px,1.6vw,22px);" +
-        "border:2px solid rgba(255,255,255,.38);border-radius:999px;" +
-        "padding:clamp(14px,1.8vw,22px) clamp(26px,3.4vw,48px);" +
-        "background:rgba(255,255,255,.03);}" +
-        ".gp-kutu .gp-etiket{font-size:clamp(18px,2.2vw,28px);font-weight:700;letter-spacing:.3em;" +
-        "text-transform:uppercase;color:#f0f1fa;line-height:1;}" +
-        ".gp-kutu .gp-yuzde{font-size:clamp(20px,2.6vw,34px);font-weight:800;letter-spacing:0;" +
-        "color:#ff4c41;font-variant-numeric:tabular-nums;line-height:1;min-width:2.4em;text-align:right;}" +
-        ".gp-cizgi{position:absolute;left:0;top:0;height:3px;width:100%;background:rgba(255,255,255,.08);z-index:3;}" +
-        ".gp-cizgi i{display:block;height:100%;width:0%;background:#ff4c41;transition:width .22s linear;}" +
-        "#girisPerde.gp-gizle .gp-marka{transition:transform .75s cubic-bezier(.16,1,.3,1);}" +
+        "#girisPerde::before{content:'';position:absolute;inset:-22%;z-index:0;" +
+        "background:" +
+        "radial-gradient(42% 42% at 28% 30%, rgba(26,47,251,.30), transparent 62%)," +
+        "radial-gradient(40% 40% at 74% 70%, rgba(136,50,247,.26), transparent 66%)," +
+        "radial-gradient(30% 30% at 62% 16%, rgba(255,76,65,.14), transparent 70%);" +
+        "animation:gpGlow 10s ease-in-out infinite alternate;}" +
+        "@keyframes gpGlow{from{transform:scale(1);opacity:.7}to{transform:scale(1.16);opacity:1}}" +
+        ".gp-ic{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;" +
+        "gap:26px;padding:0 18px;text-align:center;}" +
+        ".gp-marka{font-size:clamp(15px,1.8vw,22px);font-weight:700;letter-spacing:.32em;text-indent:.32em;" +
+        "text-transform:uppercase;color:#f0f1fa;line-height:1;transform:scale(.94);transform-origin:center center;}" +
+        ".gp-halka{position:relative;width:clamp(124px,15vw,176px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;}" +
+        ".gp-svg{position:absolute;inset:0;width:100%;height:100%;}" +
+        ".gp-svg-arc{transition:stroke-dashoffset .2s linear;}" +
+        ".gp-don{position:absolute;inset:-15px;border-radius:50%;border:2px solid transparent;" +
+        "border-top-color:#00ffff;border-right-color:rgba(0,255,255,.35);animation:gpDon 1.8s linear infinite;}" +
+        "@keyframes gpDon{to{transform:rotate(360deg)}}" +
+        ".gp-yuzde{position:relative;z-index:2;font-size:clamp(30px,4vw,48px);font-weight:800;letter-spacing:-.02em;" +
+        "font-variant-numeric:tabular-nums;color:#f0f1fa;line-height:1;}" +
+        ".gp-yuzde small{font-size:.42em;font-weight:700;color:#ff4c41;margin-left:.06em;vertical-align:.12em;}" +
+        ".gp-alt{font-size:clamp(12px,1.4vw,15px);font-weight:700;letter-spacing:.34em;text-indent:.34em;" +
+        "text-transform:uppercase;color:rgba(240,241,250,.62);display:inline-flex;align-items:baseline;}" +
+        ".gp-noktalar{display:inline-flex;margin-left:.1em;}" +
+        ".gp-noktalar i{font-style:normal;opacity:.25;animation:gpNokta 1.2s infinite;}" +
+        ".gp-noktalar i:nth-child(2){animation-delay:.2s}" +
+        ".gp-noktalar i:nth-child(3){animation-delay:.4s}" +
+        "@keyframes gpNokta{0%,60%,100%{opacity:.25}30%{opacity:1}}" +
         "@media (prefers-reduced-motion: reduce){#girisPerde{display:none}}";
     (document.head || document.documentElement).appendChild(stil);
 
@@ -47,44 +62,59 @@
     perde.id = "girisPerde";
     perde.setAttribute("aria-hidden", "true");
 
-    var cizgi = document.createElement("div");
-    cizgi.className = "gp-cizgi";
-    var dolgu = document.createElement("i");
-    cizgi.appendChild(dolgu);
-    perde.appendChild(cizgi);
-
     var ic = document.createElement("div");
-    ic.className = "gp-icerik";
+    ic.className = "gp-ic";
 
     var marka = document.createElement("div");
     marka.className = "gp-marka";
     marka.textContent = "KORKMAZ BATMAN";
     ic.appendChild(marka);
 
-    var kutu = document.createElement("div");
-    kutu.className = "gp-kutu";
-    var etiket = document.createElement("span");
-    etiket.className = "gp-etiket";
-    etiket.textContent = "YÜKLENİYOR";
-    var yuzde = document.createElement("span");
+    var halka = document.createElement("div");
+    halka.className = "gp-halka";
+
+    var svgNS = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("class", "gp-svg");
+    svg.setAttribute("viewBox", "0 0 120 120");
+    svg.innerHTML =
+        '<defs><linearGradient id="gpGrad" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0%" stop-color="#1a2ffb"/>' +
+        '<stop offset="38%" stop-color="#8832f7"/>' +
+        '<stop offset="70%" stop-color="#ff4c41"/>' +
+        '<stop offset="100%" stop-color="#c1ff00"/>' +
+        "</linearGradient></defs>" +
+        '<circle cx="60" cy="60" r="52" fill="none" stroke="rgba(240,241,250,.14)" stroke-width="6"/>' +
+        '<circle class="gp-svg-arc" cx="60" cy="60" r="52" fill="none" stroke="url(#gpGrad)" ' +
+        'stroke-width="6" stroke-linecap="round" transform="rotate(-90 60 60)" ' +
+        'stroke-dasharray="' + CEVRE.toFixed(2) + '" stroke-dashoffset="' + CEVRE.toFixed(2) + '"/>';
+    halka.appendChild(svg);
+
+    var don = document.createElement("div");
+    don.className = "gp-don";
+    halka.appendChild(don);
+
+    var yuzde = document.createElement("div");
     yuzde.className = "gp-yuzde";
-    yuzde.textContent = "%0";
-    kutu.appendChild(etiket);
-    kutu.appendChild(yuzde);
-    ic.appendChild(kutu);
+    var yuzdeSayi = document.createElement("span");
+    yuzdeSayi.textContent = "0";
+    var yuzdeIsaret = document.createElement("small");
+    yuzdeIsaret.textContent = "%";
+    yuzde.appendChild(yuzdeSayi);
+    yuzde.appendChild(yuzdeIsaret);
+    halka.appendChild(yuzde);
+
+    ic.appendChild(halka);
+
+    var alt = document.createElement("div");
+    alt.className = "gp-alt";
+    alt.innerHTML = "YÜKLENİYOR<span class=\"gp-noktalar\"><i>.</i><i>.</i><i>.</i></span>";
+    ic.appendChild(alt);
 
     perde.appendChild(ic);
     document.documentElement.appendChild(perde);
 
-    /* Yazının erişebileceği en büyük ölçek */
-    var enBuyukOlcek = 2;
-    function olcekHesapla() {
-        var genislik = marka.scrollWidth || 1;
-        var vw = window.innerWidth || 1200;
-        enBuyukOlcek = Math.min(2.6, Math.max(1.05, (vw * 0.82) / genislik));
-    }
-    olcekHesapla();
-    window.addEventListener("resize", olcekHesapla);
+    var arc = svg.querySelector(".gp-svg-arc");
 
     /* ---- Gerçek yükleme durumu ---- */
     var hazirLoad = false;
@@ -134,26 +164,24 @@
         hedef = Math.max(hedef, Math.min(100, y));
     }
 
-    function olcekUygula() {
+    function ciz() {
         var oran = gosterilen / 100;
-        var olcek = 0.6 + oran * (enBuyukOlcek - 0.6);
-        marka.style.transform = "scale(" + olcek.toFixed(4) + ")";
-        yuzde.textContent = "%" + gosterilen;
-        dolgu.style.width = gosterilen + "%";
+        arc.setAttribute("stroke-dashoffset", (CEVRE * (1 - oran)).toFixed(2));
+        yuzdeSayi.textContent = String(gosterilen);
+        marka.style.transform = "scale(" + (0.94 + oran * 0.14).toFixed(3) + ")";
     }
 
     function bitir() {
         if (bitti) return;
         bitti = true;
-        marka.style.transform = "scale(" + (enBuyukOlcek * 1.06).toFixed(4) + ")";
         perde.classList.add("gp-gizle");
         setTimeout(function () {
             if (perde.parentNode) perde.parentNode.removeChild(perde);
             if (stil.parentNode) stil.parentNode.removeChild(stil);
-        }, 850);
+        }, 900);
     }
 
-    olcekUygula();
+    ciz();
 
     var dongu = setInterval(function () {
         hesapla();
@@ -163,13 +191,13 @@
         if (gosterilen > hedef) gosterilen = hedef;
         if (gosterilen > 100) gosterilen = 100;
 
-        olcekUygula();
+        ciz();
 
         if (gosterilen >= 100 && hedef >= 100) {
             clearInterval(dongu);
             var gecen = Date.now() - baslangic;
             var bekle = Math.max(0, EN_AZ - gecen);
-            setTimeout(bitir, bekle + 130);
+            setTimeout(bitir, bekle + 150);
         }
     }, 55);
 })();
