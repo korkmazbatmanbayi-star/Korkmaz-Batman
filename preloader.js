@@ -19,25 +19,25 @@
     /* ---- Stil ---- */
     var stil = document.createElement("style");
     stil.textContent =
-        "#girisPerde{position:fixed;inset:0;z-index:999999;background:#08080a;overflow:hidden;" +
-        "font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#f2f1ec;" +
+        "#girisPerde{position:fixed;inset:0;z-index:999999;background:#000000;overflow:hidden;" +
+        "font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#f0f1fa;" +
         "display:flex;align-items:center;justify-content:center;" +
         "opacity:1;transition:opacity .7s ease;}" +
         "#girisPerde.gp-gizle{opacity:0;pointer-events:none;}" +
         ".gp-icerik{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;padding:0 18px;text-align:center;}" +
         ".gp-marka{white-space:nowrap;font-weight:800;font-size:clamp(26px,4.2vw,52px);letter-spacing:.16em;" +
-        "text-transform:uppercase;color:#f2f1ec;line-height:1;" +
+        "text-transform:uppercase;color:#f0f1fa;line-height:1;" +
         "transform:scale(.6);transform-origin:center center;will-change:transform;}" +
         ".gp-kutu{display:inline-flex;align-items:center;gap:clamp(12px,1.6vw,22px);" +
         "border:2px solid rgba(255,255,255,.38);border-radius:999px;" +
         "padding:clamp(14px,1.8vw,22px) clamp(26px,3.4vw,48px);" +
         "background:rgba(255,255,255,.03);}" +
         ".gp-kutu .gp-etiket{font-size:clamp(18px,2.2vw,28px);font-weight:700;letter-spacing:.3em;" +
-        "text-transform:uppercase;color:#f2f1ec;line-height:1;}" +
+        "text-transform:uppercase;color:#f0f1fa;line-height:1;}" +
         ".gp-kutu .gp-yuzde{font-size:clamp(20px,2.6vw,34px);font-weight:800;letter-spacing:0;" +
-        "color:#ff3b30;font-variant-numeric:tabular-nums;line-height:1;min-width:2.4em;text-align:right;}" +
+        "color:#ff4c41;font-variant-numeric:tabular-nums;line-height:1;min-width:2.4em;text-align:right;}" +
         ".gp-cizgi{position:absolute;left:0;top:0;height:3px;width:100%;background:rgba(255,255,255,.08);z-index:3;}" +
-        ".gp-cizgi i{display:block;height:100%;width:0%;background:#ff3b30;transition:width .22s linear;}" +
+        ".gp-cizgi i{display:block;height:100%;width:0%;background:#ff4c41;transition:width .22s linear;}" +
         "#girisPerde.gp-gizle .gp-marka{transition:transform .75s cubic-bezier(.16,1,.3,1);}" +
         "@media (prefers-reduced-motion: reduce){#girisPerde{display:none}}";
     (document.head || document.documentElement).appendChild(stil);

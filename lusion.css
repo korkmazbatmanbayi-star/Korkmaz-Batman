@@ -563,3 +563,117 @@ body.giris-acik { overflow: hidden; }
     footer::before { padding: 30px 12px 22px; }
     .kb-hero-baslik { font-size: clamp(28px, 8vw, 44px); }
 }
+
+
+/* =========================================================
+   LUSION.CO PALETİ + EK ANİMASYONLAR
+   lusion.co CSS değişkenlerinden birebir alındı:
+   black #000 · off-white #f0f1fa · blue #1a2ffb · dark-blue #071bdf
+   red #ff4c41 · green #c1ff00 · purple #8832f7 · magenta #ff00ff
+   cyan #00ffff · grey-blue #2b2e3a · header #0016ec
+   ========================================================= */
+:root {
+    --kirmizi: #ff4c41;
+    --koyu: #f0f1fa;
+    --gri: #9a9ba8;
+    --acik: #12131a;
+    --cizgi: #2b2e3a;
+    --lusion-bg: #000000;
+    --lusion-kart: #0d0e16;
+    --lusion-cizgi: rgba(240, 241, 250, .12);
+    --lusion-mut: rgba(240, 241, 250, .55);
+    --lusion-mavi: #1a2ffb;
+    --lusion-lacivert: #071bdf;
+    --lusion-yesil: #c1ff00;
+    --lusion-mor: #8832f7;
+    --lusion-pembe: #ff00ff;
+    --lusion-camgobegi: #00ffff;
+    --lusion-gri-mavi: #2b2e3a;
+    --lusion-red: #ff4c41;
+    --lusion-header: #0016ec;
+}
+
+html, body { background: #000000; }
+body { color: #f0f1fa; }
+::selection { background: #1a2ffb; color: #f0f1fa; }
+
+/* Üst bar — Lusion header mavisi, siyah yazı */
+.ustbar { background: var(--lusion-header) !important; color: #000000 !important; border-bottom: 0 !important; font-weight: 600; }
+.ustbar a { color: #000000 !important; }
+
+/* Header */
+header { background: rgba(0, 0, 0, .72) !important; border-bottom: 1px solid rgba(240, 241, 250, .12); }
+.logo span { color: var(--lusion-red, #ff4c41); }
+nav a { color: rgba(240, 241, 250, .62); }
+nav a:hover, nav a.aktif { color: #f0f1fa; }
+
+/* Butonlar */
+.btn { background: #f0f1fa; color: #000000; border-color: #f0f1fa; }
+.btn:hover { background: var(--lusion-mavi); color: #fff; border-color: var(--lusion-mavi); }
+.btn.bos:hover { background: #f0f1fa; color: #000; border-color: #f0f1fa; }
+.btn.bos-koyu:hover { background: #f0f1fa; color: #000; border-color: #f0f1fa; }
+
+/* Hero: renkli ışık kabuğu + kademeli yazı girişi */
+.hero-slider { position: relative; }
+.hero-slayt { position: relative; }
+.hero-slayt::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    background:
+        radial-gradient(55% 60% at 12% 18%, rgba(26, 47, 251, .34), transparent 62%),
+        radial-gradient(45% 50% at 88% 82%, rgba(136, 50, 247, .30), transparent 66%),
+        radial-gradient(35% 40% at 72% 8%, rgba(255, 76, 65, .20), transparent 70%);
+    animation: lusionGlow 14s ease-in-out infinite alternate;
+}
+@keyframes lusionGlow {
+    from { opacity: .55; transform: scale(1); }
+    to { opacity: 1; transform: scale(1.18); }
+}
+
+.hero-slayt .kap > * { opacity: 0; }
+.hero-slayt.aktif .kap > * { animation: heroGiris .85s cubic-bezier(.16, 1, .3, 1) both; }
+.hero-slayt.aktif .kap > *:nth-child(1) { animation-delay: .05s; }
+.hero-slayt.aktif .kap > *:nth-child(2) { animation-delay: .13s; }
+.hero-slayt.aktif .kap > *:nth-child(3) { animation-delay: .23s; }
+.hero-slayt.aktif .kap > *:nth-child(4) { animation-delay: .33s; }
+.hero-slayt.aktif .kap > *:nth-child(5) { animation-delay: .41s; }
+@keyframes heroGiris {
+    from { opacity: 0; translate: 0 30px; }
+    to { opacity: 1; translate: 0 0; }
+}
+
+/* Kategori kartları: numaralar Lusion renkleriyle dönüşümlü */
+.kategori-kart:nth-child(4n+1)::before { color: var(--lusion-yesil); }
+.kategori-kart:nth-child(4n+2)::before { color: var(--lusion-red, #ff4c41); }
+.kategori-kart:nth-child(4n+3)::before { color: var(--lusion-mavi); }
+.kategori-kart:nth-child(4n+4)::before { color: var(--lusion-mor); }
+.kategori-kart:hover .kategori-icerik {
+    background: linear-gradient(180deg, rgba(26, 47, 251, 0) 0%, rgba(7, 27, 223, .42) 42%, rgba(0, 0, 0, .95) 100%);
+}
+.kategori-kart:hover .kategori-buton { border-color: #ff4c41; color: #ff4c41; }
+
+/* İlerleme çubuğu: Lusion gradyanı */
+.ilerleme { background: linear-gradient(90deg, #1a2ffb, #8832f7, #ff4c41, #c1ff00); }
+
+/* İmleç: farklı harmanlama (açık/koyu üstünde ters renk) */
+.imlec, .imlec-halka { mix-blend-mode: difference; }
+.imlec { background: #ffffff; }
+.imlec-halka { border-color: rgba(255, 255, 255, .7); }
+.imlec-halka.buyuk { background: rgba(255, 255, 255, .12); border-color: #ffffff; }
+
+/* Footer marka yazısı: Lusion renkli gradyan */
+footer::before {
+    background: linear-gradient(90deg, #1a2ffb, #8832f7, #ff4c41, #c1ff00);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent; opacity: .38;
+}
+
+/* Küçük renk dokunuşları */
+.hero-ok:hover { background: #1a2ffb; color: #fff; border-color: #1a2ffb; }
+.hero-nokta.aktif { background: #f0f1fa; }
+.filtreler button:hover { border-color: #1a2ffb; color: #fff; }
+.filtreler button.aktif { background: #f0f1fa; color: #000; border-color: #f0f1fa; }
+.urun-kart:hover { border-color: #1a2ffb; }
+.kb-gonder:hover { background: #1a2ffb; color: #fff; }
+.kb-link:hover { color: #ff4c41; border-color: #ff4c41; }
+.yasal a { text-decoration-color: #ff4c41; }
+.marquee-ic span { color: rgba(240, 241, 250, .5); }
