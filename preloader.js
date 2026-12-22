@@ -128,8 +128,14 @@
 
     function resimDurumu() {
         var r = document.images || [];
-        var n = r.length, t = 0;
-        for (var i = 0; i < n; i++) { if (r[i].complete) t++; }
+        var n = 0, t = 0;
+        for (var i = 0; i < r.length; i++) {
+            var im = r[i];
+            /* Tembel yüklenen (ekran dışı) görseller yüklemeyi bekletmesin */
+            if (im.loading === "lazy" && !im.complete) continue;
+            n++;
+            if (im.complete) t++;
+        }
         return { t: t, n: n };
     }
 
@@ -148,6 +154,8 @@
         return true;
     }
 
+    var icerikHazirZamani = 0;
+
     function hesapla() {
         var y = 8;
         if (document.readyState === "interactive") y = 45;
@@ -156,9 +164,15 @@
         var r = resimDurumu();
         if (r.n > 0) y = Math.max(y, 35 + (r.t / r.n) * 40);
 
-        if (icerikYerlesti()) y = Math.max(y, 82);
-        if (hazirLoad) y = Math.max(y, 90);
-        if (hazirLoad && icerikYerlesti() && (!r.n || r.t === r.n)) y = 100;
+        var yerlesik = icerikYerlesti();
+        if (yerlesik) {
+            if (!icerikHazirZamani) icerikHazirZamani = Date.now();
+            y = Math.max(y, 85);
+            /* İçerik ekrana yerleştiyse 350 ms sonra beklemeden açıl */
+            if (Date.now() - icerikHazirZamani > 350) y = 100;
+        }
+        if (hazirLoad) y = Math.max(y, 95);
+        if (hazirLoad && yerlesik && (!r.n || r.t === r.n)) y = 100;
         if (zorla) y = 100;
 
         hedef = Math.max(hedef, Math.min(100, y));
