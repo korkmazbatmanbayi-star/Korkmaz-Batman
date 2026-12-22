@@ -11,7 +11,7 @@
     <script src="preloader.js?v=4"></script>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="style-ek.css">
-    <link rel="stylesheet" href="lusion.css?v=3">
+    <link rel="stylesheet" href="lusion.css?v=4">
 </head>
 <body>
     <div class="ustbar"><div class="kap">
@@ -45,11 +45,6 @@
 
         <section id="dinamik-bolumler" class="dinamik-alan"></section>
 
-        <section class="kap bolum iletisim" id="iletisim">
-            <div><h3>Adres</h3><p data-ayar="adres"></p></div>
-            <div><h3>Telefon</h3><p data-ayar="telefon"></p></div>
-            <div><h3>Çalışma Saatleri</h3><p data-ayar="saatler"></p></div>
-        </section>
     </main>
 
     <aside class="cekmece" id="cekmece" aria-label="Sipariş listesi">
@@ -63,6 +58,11 @@
     <footer><div class="kap">
         <p>© <span id="yil"></span> <span data-ayar="magazaAdi"></span> · <span data-ayar="unvan"></span></p>
         <p>Fiyat ve stok bilgisi için mağazamızla teyitleşin. Korkmaz markası sahibine aittir.</p>
+        <p class="footer-iletisim">
+            <span data-ayar="adres"></span><span>·</span>
+            <span data-ayar="telefon"></span><span>·</span>
+            <span data-ayar="saatler"></span>
+        </p>
         <p class="footer-linkler">
             <a href="kvkk.html">KVKK Aydınlatma Metni</a><span>·</span>
             <a href="cerez-politikasi.html">Çerez Politikası</a><span>·</span>
@@ -97,7 +97,7 @@
                 baslik: "Mutfağınız için doğru ürün, Batman'da",
                 aciklama: "Tencere ve tavadan çaydanlığa, küçük ev aletlerinden sofra takımlarına. Mağazamızda görün, WhatsApp'tan sorun.",
                 btnYazi: "Kategorileri İncele", btnLink: "#kategoriler",
-                btn2Yazi: "Mağazaya Ulaş", btn2Link: "#iletisim"
+                btn2Yazi: "Mağazaya Ulaş", btn2Link: "iletisim.html"
             },
             {
                 gorsel: "https://images.unsplash.com/photo-1584990347449-a4833c3c1e8a?q=80&w=1600&auto=format&fit=crop",
@@ -105,7 +105,7 @@
                 baslik: "Korkmaz kalitesiyle tanışın",
                 aciklama: "Nitelikli çelik tencereler, döküm tavalar ve çaydanlıklar; mağazamızda yakından inceleyebilirsiniz.",
                 btnYazi: "Pişirme Ürünleri", btnLink: "kategoriler.html?kat=Pi%C5%9Firme",
-                btn2Yazi: "Mağazaya Ulaş", btn2Link: "#iletisim"
+                btn2Yazi: "Mağazaya Ulaş", btn2Link: "iletisim.html"
             },
             {
                 gorsel: "https://images.unsplash.com/photo-1610701596007-11502861dcfa?q=80&w=1600&auto=format&fit=crop",
@@ -113,7 +113,7 @@
                 baslik: "Sofralarınız için özel seçimler",
                 aciklama: "Yemek takımlarından çatal bıçak setlerine; ihtiyacınız olan her şeyi tek seferde planlayalım.",
                 btnYazi: "Sofra Ürünleri", btnLink: "kategoriler.html?kat=Sofra",
-                btn2Yazi: "İletişim", btn2Link: "#iletisim"
+                btn2Yazi: "İletişim", btn2Link: "iletisim.html"
             }
         ];
 
@@ -334,7 +334,7 @@
                 const btn = s.btnYazi
                     ? `<a href="${temizle(s.btnLink || "#kategoriler")}" class="btn">${temizle(s.btnYazi)}</a>` : "";
                 const btn2 = s.btn2Yazi
-                    ? `<a href="${temizle(s.btn2Link || "#iletisim")}" class="btn bos">${temizle(s.btn2Yazi)}</a>` : "";
+                    ? `<a href="${temizle(s.btn2Link || "iletisim.html")}" class="btn bos">${temizle(s.btn2Yazi)}</a>` : "";
 
                 return `<div class="hero-slayt${i === 0 ? " aktif" : ""}" style="${stil}">
                     <div class="kap">
@@ -481,6 +481,6 @@
         });
     </script>
 
-    <script src="lusion.js?v=3"></script>
+    <script src="lusion.js?v=4"></script>
 </body>
 </html>

@@ -610,3 +610,95 @@ body.imlec-var input, body.imlec-var textarea, body.imlec-var select { cursor: t
     footer::before { padding: 30px 12px 22px; }
     .kb-hero-baslik { font-size: clamp(28px, 8vw, 44px); }
 }
+
+
+/* =========================================================
+   FOOTER ILETISIM SATIRI + MOBIL IYILESTIRMELER
+   ========================================================= */
+.footer-iletisim {
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.9;
+    color: var(--mut);
+}
+.footer-iletisim span { color: var(--mut); }
+.footer-iletisim span + span { margin-left: 2px; }
+
+@media (max-width: 860px) {
+    /* Ust bar mobilde gizlenir (bilgiler footer satirinda) */
+    .ustbar { display: none; }
+
+    /* Header: 1. satir logo + menu, 2. satir tam genislik Online Siparis */
+    header .kap {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 10px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+    .logo { grid-column: 1; grid-row: 1; font-size: 19px; }
+    .menu-btn {
+        grid-column: 2; grid-row: 1; justify-self: end;
+        display: block; font-size: 26px; line-height: 1; padding: 4px 6px;
+    }
+    #menu, nav {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        width: 100%;
+        padding-bottom: 4px;
+    }
+    #menu.acik, nav.acik { display: flex; }
+    #listeAc, header .kap > a.btn {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        width: 100%;
+        text-align: center;
+        padding: 11px 16px;
+        font-size: 13px;
+    }
+    nav a { font-size: 13px; letter-spacing: .1em; padding: 6px 0; }
+
+    /* Bolum bosluklari ve tipografi */
+    .bolum { padding-top: 44px; }
+    h2 { font-size: clamp(26px, 8vw, 38px); margin-bottom: 22px; }
+    .marquee { margin-top: 36px; padding: 12px 0; }
+    .marquee-ic span { font-size: 16px; }
+    .dinamik-bolum { padding: 44px 0; }
+    .dinamik-bolum .metin-icerik h2 { font-size: clamp(24px, 7vw, 34px); }
+    .dinamik-metin { font-size: 15px; line-height: 1.75; }
+
+    /* Hero */
+    .hero-slayt { min-height: 62vh; padding: 52px 18px 86px; }
+    .hero-slayt h1 { font-size: clamp(30px, 9.2vw, 44px); margin-bottom: 18px; }
+    .hero-slayt p:not(.ust-yazi) { font-size: 14.5px; margin-bottom: 20px; }
+    .hero-slayt .btn { width: 100%; margin: 0 0 8px 0; text-align: center; }
+    .hero-sayi { bottom: 18px; right: 18px; }
+
+    /* Cekmece */
+    .cekmece { padding: 18px; }
+
+    /* Footer */
+    footer::before { font-size: clamp(30px, 11vw, 60px); padding: 26px 10px 18px; }
+    footer .kap { padding-top: 18px; }
+    .footer-iletisim { font-size: 11.5px; line-height: 1.8; }
+    .footer-linkler { font-size: 11.5px; line-height: 1.7; }
+
+    /* Bize Ulasin */
+    .kb-sayfa { padding: 30px 0 46px; }
+    .kb-form h1 { font-size: clamp(28px, 8vw, 40px); margin-bottom: 24px; }
+    .kb-grid { gap: 26px; }
+    .kb-kart { padding: 18px; }
+    .kb-bilgi { display: none; }
+    .kb-butonlar { gap: 18px; flex-wrap: wrap; }
+    .kb-gonder { width: 100%; }
+    .kb-hero { padding: 54px 0; }
+    .kb-hero-baslik { font-size: clamp(26px, 8vw, 38px); }
+    .kb-hero-alt { font-size: 15px; }
+
+    /* Yasal */
+    .yasal { padding: 34px 0 50px; }
+    .yasal h1 { font-size: clamp(26px, 8vw, 40px); }
+    .yasal h2 { font-size: 18px; margin: 28px 0 10px; }
+    .yasal p, .yasal li { font-size: 14.5px; line-height: 1.8; }
+}
