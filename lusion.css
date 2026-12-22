@@ -702,3 +702,19 @@ body.imlec-var input, body.imlec-var textarea, body.imlec-var select { cursor: t
     .yasal h2 { font-size: 18px; margin: 28px 0 10px; }
     .yasal p, .yasal li { font-size: 14.5px; line-height: 1.8; }
 }
+
+
+/* ===== Vitrin (ana sayfa) ===== */
+.vitrin-aciklama {
+    color: var(--mut);
+    margin: -10px 0 26px;
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 60ch;
+}
+.vitrin-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+
+@media (max-width: 860px) {
+    .vitrin-aciklama { margin: -6px 0 18px; font-size: 13.5px; }
+    .vitrin-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+}

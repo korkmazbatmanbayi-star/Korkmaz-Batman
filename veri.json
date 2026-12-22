@@ -204,5 +204,15 @@
     "ustYazi": "Bize Ulaşın",
     "baslik": "Korkmaz Dünyasına Hoş geldiniz",
     "altYazi": "50 Yıllık Tecrübe ve Deneyim"
+  },
+  "vitrin": {
+    "baslik": "Vitrin",
+    "aciklama": "Öne çıkan ürünler",
+    "urunler": [
+      "u1",
+      "u2",
+      "u4",
+      "u6"
+    ]
   }
 }
