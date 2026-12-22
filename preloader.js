@@ -1,8 +1,9 @@
 /* =========================================================
-   KORKMAZ BATMAN — büyüyen yazılı yükleme ekranı
-   Yüzde arttıkça ortadaki "KORKMAZ BATMAN" yazısı büyür.
-   %100 olunca yazı son boyuna ulaşır, perde açılır ve sayfa gelir.
-   Gerçek yükleme: tarayıcı load + görseller + dinamik içerik.
+   KORKMAZ BATMAN — büyük "YÜKLENİYOR" kutulu yükleme ekranı
+   - Ortada KORKMAZ BATMAN yazısı (yüzde arttıkça büyür)
+   - Altında büyük çerçeveli kutu:  YÜKLENİYOR  %42
+   - Üstte kırmızı ilerleme çizgisi
+   - %100 olunca perde açılır, sayfa gelir
    <head> içinde yüklenir. JS kapalıysa görünmez.
    ========================================================= */
 (function () {
@@ -12,7 +13,7 @@
     if (az) return;
 
     var baslangic = Date.now();
-    var EN_AZ = 700;
+    var EN_AZ = 900;
     var EN_FAZLA = 5000;
 
     /* ---- Stil ---- */
@@ -23,18 +24,20 @@
         "display:flex;align-items:center;justify-content:center;" +
         "opacity:1;transition:opacity .7s ease;}" +
         "#girisPerde.gp-gizle{opacity:0;pointer-events:none;}" +
-        ".gp-icerik{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:0 16px;text-align:center;}" +
-        ".gp-marka{white-space:nowrap;font-weight:800;font-size:clamp(22px,3.6vw,46px);letter-spacing:.16em;" +
+        ".gp-icerik{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;padding:0 18px;text-align:center;}" +
+        ".gp-marka{white-space:nowrap;font-weight:800;font-size:clamp(26px,4.2vw,52px);letter-spacing:.16em;" +
         "text-transform:uppercase;color:#f2f1ec;line-height:1;" +
         "transform:scale(.6);transform-origin:center center;will-change:transform;}" +
-        ".gp-yuzde{font-size:clamp(20px,2.4vw,32px);font-weight:600;letter-spacing:.08em;" +
-        "color:#f2f1ec;font-variant-numeric:tabular-nums;}" +
-        ".gp-yuzde span:last-child{color:#ff3b30;}" +
-        ".gp-cizgi{position:absolute;left:0;top:0;height:2px;width:100%;background:rgba(255,255,255,.08);z-index:3;}" +
+        ".gp-kutu{display:inline-flex;align-items:center;gap:clamp(12px,1.6vw,22px);" +
+        "border:2px solid rgba(255,255,255,.38);border-radius:999px;" +
+        "padding:clamp(14px,1.8vw,22px) clamp(26px,3.4vw,48px);" +
+        "background:rgba(255,255,255,.03);}" +
+        ".gp-kutu .gp-etiket{font-size:clamp(18px,2.2vw,28px);font-weight:700;letter-spacing:.3em;" +
+        "text-transform:uppercase;color:#f2f1ec;line-height:1;}" +
+        ".gp-kutu .gp-yuzde{font-size:clamp(20px,2.6vw,34px);font-weight:800;letter-spacing:0;" +
+        "color:#ff3b30;font-variant-numeric:tabular-nums;line-height:1;min-width:2.4em;text-align:right;}" +
+        ".gp-cizgi{position:absolute;left:0;top:0;height:3px;width:100%;background:rgba(255,255,255,.08);z-index:3;}" +
         ".gp-cizgi i{display:block;height:100%;width:0%;background:#ff3b30;transition:width .22s linear;}" +
-        ".gp-ust{position:absolute;top:20px;left:0;right:0;display:flex;justify-content:space-between;" +
-        "padding:0 clamp(18px,4vw,44px);font-size:10px;letter-spacing:.3em;text-transform:uppercase;" +
-        "color:rgba(255,255,255,.42);z-index:3;}" +
         "#girisPerde.gp-gizle .gp-marka{transition:transform .75s cubic-bezier(.16,1,.3,1);}" +
         "@media (prefers-reduced-motion: reduce){#girisPerde{display:none}}";
     (document.head || document.documentElement).appendChild(stil);
@@ -43,11 +46,6 @@
     var perde = document.createElement("div");
     perde.id = "girisPerde";
     perde.setAttribute("aria-hidden", "true");
-
-    var ust = document.createElement("div");
-    ust.className = "gp-ust";
-    ust.innerHTML = "<span>Korkmaz Batman</span><span>Yükleniyor</span>";
-    perde.appendChild(ust);
 
     var cizgi = document.createElement("div");
     cizgi.className = "gp-cizgi";
@@ -63,25 +61,27 @@
     marka.textContent = "KORKMAZ BATMAN";
     ic.appendChild(marka);
 
-    var yuzdeKutu = document.createElement("div");
-    yuzdeKutu.className = "gp-yuzde";
-    var yuzdeSayi = document.createElement("span");
-    yuzdeSayi.textContent = "0";
-    var yuzdeIsaret = document.createElement("span");
-    yuzdeIsaret.textContent = "%";
-    yuzdeKutu.appendChild(yuzdeSayi);
-    yuzdeKutu.appendChild(yuzdeIsaret);
-    ic.appendChild(yuzdeKutu);
+    var kutu = document.createElement("div");
+    kutu.className = "gp-kutu";
+    var etiket = document.createElement("span");
+    etiket.className = "gp-etiket";
+    etiket.textContent = "YÜKLENİYOR";
+    var yuzde = document.createElement("span");
+    yuzde.className = "gp-yuzde";
+    yuzde.textContent = "%0";
+    kutu.appendChild(etiket);
+    kutu.appendChild(yuzde);
+    ic.appendChild(kutu);
 
     perde.appendChild(ic);
     document.documentElement.appendChild(perde);
 
-    /* Yazının erişebileceği en büyük ölçek: ekranı dolduracak kadar */
+    /* Yazının erişebileceği en büyük ölçek */
     var enBuyukOlcek = 2;
     function olcekHesapla() {
         var genislik = marka.scrollWidth || 1;
         var vw = window.innerWidth || 1200;
-        enBuyukOlcek = Math.min(2.6, Math.max(1.15, (vw * 0.9) / genislik));
+        enBuyukOlcek = Math.min(2.6, Math.max(1.05, (vw * 0.82) / genislik));
     }
     olcekHesapla();
     window.addEventListener("resize", olcekHesapla);
@@ -138,15 +138,14 @@
         var oran = gosterilen / 100;
         var olcek = 0.6 + oran * (enBuyukOlcek - 0.6);
         marka.style.transform = "scale(" + olcek.toFixed(4) + ")";
-        yuzdeSayi.textContent = String(gosterilen);
+        yuzde.textContent = "%" + gosterilen;
         dolgu.style.width = gosterilen + "%";
     }
 
     function bitir() {
         if (bitti) return;
         bitti = true;
-        /* Yazı son bir kez daha hafifçe büyür, perde açılır */
-        marka.style.transform = "scale(" + (enBuyukOlcek * 1.08).toFixed(4) + ")";
+        marka.style.transform = "scale(" + (enBuyukOlcek * 1.06).toFixed(4) + ")";
         perde.classList.add("gp-gizle");
         setTimeout(function () {
             if (perde.parentNode) perde.parentNode.removeChild(perde);
