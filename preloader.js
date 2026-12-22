@@ -54,6 +54,8 @@
         ".gp-noktalar i:nth-child(2){animation-delay:.2s}" +
         ".gp-noktalar i:nth-child(3){animation-delay:.4s}" +
         "@keyframes gpNokta{0%,60%,100%{opacity:.25}30%{opacity:1}}" +
+        ".gp-slogan{font-size:clamp(11px,1.2vw,13.5px);font-weight:500;letter-spacing:.12em;" +
+        "color:rgba(0,0,0,.58);line-height:1.5;margin-top:-8px;}" +
         "@media (prefers-reduced-motion: reduce){#girisPerde{display:none}}";
     (document.head || document.documentElement).appendChild(stil);
 
@@ -110,6 +112,11 @@
     alt.className = "gp-alt";
     alt.innerHTML = "YÜKLENİYOR<span class=\"gp-noktalar\"><i>.</i><i>.</i><i>.</i></span>";
     ic.appendChild(alt);
+
+    var sloganEl = document.createElement("div");
+    sloganEl.className = "gp-slogan";
+    sloganEl.textContent = "Önce sağlık · Önce kalite · Hayatın her anında";
+    ic.appendChild(sloganEl);
 
     perde.appendChild(ic);
     document.documentElement.appendChild(perde);
