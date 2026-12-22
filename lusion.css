@@ -2,7 +2,6 @@
    KORKMAZ BATMAN — LUSION tarzı tasarım katmanı (style-ek.css'ten SONRA yüklenir)
    Sadece halka açık sayfalarda kullanılır. Admin / barkod bu dosyayı yüklemez.
    ========================================================= */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 :root {
     --kirmizi: #ff3b30;

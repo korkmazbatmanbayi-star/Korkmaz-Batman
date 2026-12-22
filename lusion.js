@@ -16,22 +16,7 @@
     function $(secim, kokEl) { return (kokEl || document).querySelector(secim); }
     function $$(secim, kokEl) { return Array.prototype.slice.call((kokEl || document).querySelectorAll(secim)); }
 
-    /* ---------- 1) Kısa açılış perdesi (oturumda bir kez) ---------- */
-    try {
-        if (!azHareket && !sessionStorage.getItem("kbGiris")) {
-            sessionStorage.setItem("kbGiris", "1");
-            var giris = document.createElement("div");
-            giris.className = "giris";
-            giris.innerHTML = '<div class="giris-ic"><span class="giris-marka">KORKMAZ <b>BATMAN</b></span><span class="giris-cizgi"></span></div>';
-            document.body.appendChild(giris);
-            document.body.classList.add("giris-acik");
-            setTimeout(function () { giris.classList.add("giris-gizle"); }, 650);
-            setTimeout(function () {
-                if (giris.parentNode) giris.parentNode.removeChild(giris);
-                document.body.classList.remove("giris-acik");
-            }, 1500);
-        }
-    } catch (e) { /* sessionStorage kapalıysa atla */ }
+    /* ---------- 1) Açılış perdesi kaldırıldı (hızlı açılış) ---------- */
 
     /* ---------- 2) Özel imleç ---------- */
     if (inceFare && !azHareket) {
@@ -164,7 +149,10 @@
                 if (sira >= 0) el.style.transitionDelay = ((sira % 6) * 70) + "ms";
             }
 
-            if (!gozlemVar || azHareket) el.classList.add("gorunur");
+            var kutu = el.getBoundingClientRect();
+            var ekranda = kutu.top < (window.innerHeight || 800) * 0.92;
+
+            if (!gozlemVar || azHareket || ekranda) el.classList.add("gorunur");
             else revealGozlem.observe(el);
         });
     }
