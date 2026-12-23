@@ -1,7 +1,7 @@
 /* =========================================================
-   GÖLGE ÇEYİZ — tasarımlı yükleme ekranı (v5)
+   TRENDS HOME — tasarımlı yükleme ekranı (v5)
    - Arka plan: yavaşça nefes alan renk ışığı (Lusion paleti)
-   - Üstte GÖLGE ÇEYİZ (yüzdeyle hafif büyür)
+   - Üstte TRENDS HOME (yüzdeyle hafif büyür)
    - Ortada SVG halka: gradyan ilerleme + dönen dış yay
    - Halkanın içinde büyük yüzde
    - Altta "YÜKLENİYOR..." animasyonlu noktalar
@@ -69,7 +69,7 @@
 
     var marka = document.createElement("div");
     marka.className = "gp-marka";
-    marka.textContent = "GÖLGE ÇEYİZ";
+    marka.textContent = "TRENDS HOME";
     ic.appendChild(marka);
 
     var halka = document.createElement("div");

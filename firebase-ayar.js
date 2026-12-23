@@ -1,5 +1,5 @@
 /* =========================================================
-   GÖLGE ÇEYİZ — Firebase yapılandırması ve ortak veri katmanı
+   TRENDS HOME — Firebase yapılandırması ve ortak veri katmanı
    Tüm sayfalarda (index / kategoriler / admin) bu dosya yüklenir.
 
    Veri akışı:

@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ürünler | Gölge Çeyiz</title>
-    <meta name="description" content="Gölge Çeyiz mağazasının tüm ürünleri: tencere, tava, çaydanlık, küçük ev aletleri, sofra takımları ve mutfak gereçleri.">
-    <meta property="og:title" content="Ürünler | Gölge Çeyiz">
+    <title>Ürünler | Trends Home</title>
+    <meta name="description" content="Trends Home mağazasının tüm ürünleri: tencere, tava, çaydanlık, küçük ev aletleri, sofra takımları ve mutfak gereçleri.">
+    <meta property="og:title" content="Ürünler | Trends Home">
     <meta property="og:description" content="Tencere, tava, çaydanlık, küçük ev aletleri, sofra takımları ve mutfak gereçleri.">
     <meta property="og:type" content="website">
-    <script src="preloader.js?v=6"></script>
+    <script src="preloader.js?v=7"></script>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="style-ek.css">
-    <link rel="stylesheet" href="lusion.css?v=6">
+    <link rel="stylesheet" href="lusion.css?v=7">
 </head>
 <body>
     <div class="ustbar"><div class="kap">
@@ -20,7 +20,7 @@
     </div></div>
 
     <header><div class="kap">
-        <a href="index.html" class="logo">GÖLGE <span>ÇEYİZ</span></a>
+        <a href="index.html" class="logo">TRENDS <span>HOME</span></a>
         <button class="menu-btn" id="menuBtn" aria-label="Menü">☰</button>
         <nav id="menu">
             <span id="menuKategoriler"></span>
@@ -87,7 +87,7 @@
     <script>
         // ========== VARSAYILAN AYARLAR ==========
         const AYARLAR_VARSAYILAN = {
-            magazaAdi: "Gölge Çeyiz",
+            magazaAdi: "Trends Home",
             unvan: "Korkmaz ürünleri satış mağazası",
             telefon: "0488 000 00 00",
             whatsapp: "",
@@ -221,7 +221,7 @@
             const ad = aktifKategori === "Tümü" ? "Tüm Ürünler" : aktifKategori;
             $("sayfaBaslik").textContent = ad;
             $("kirintiAd").textContent = ad;
-            document.title = ad + " | " + (ayarlar.magazaAdi || "Gölge Çeyiz");
+            document.title = ad + " | " + (ayarlar.magazaAdi || "Trends Home");
         }
 
         function urlGuncelle() {
@@ -425,6 +425,6 @@
             };
         });
     </script>
-    <script src="lusion.js?v=6"></script>
+    <script src="lusion.js?v=7"></script>
 </body>
 </html>
