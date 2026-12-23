@@ -1,4 +1,4 @@
-# Korkmaz Batman — Site + Yönetim Paneli
+# Gölge Çeyiz — Site + Yönetim Paneli
 
 Statik vitrin sitesi. Veri **Firebase Firestore**'da, görseller **Firebase Storage**'da tutulur.
 Admin panelden yapılan değişiklik **anında** sitede görünür (veri.json indir/yükle adımı artık gerekmiyor).
@@ -84,7 +84,7 @@ Klasördeki tüm dosyaları repoya sürükle-bırak, commit et.
 ```bash
 git init
 git add .
-git commit -m "Korkmaz Batman sitesi"
+git commit -m "Gölge Çeyiz sitesi"
 git branch -M main
 git remote add origin https://github.com/KULLANICI/REPO.git
 git push -u origin main

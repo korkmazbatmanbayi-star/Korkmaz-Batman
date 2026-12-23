@@ -1,6 +1,6 @@
 {
   "ayarlar": {
-    "magazaAdi": "Korkmaz Batman",
+    "magazaAdi": "Gölge Çeyiz",
     "unvan": "Korkmaz ürünleri satış mağazası",
     "telefon": "0488 000 00 00",
     "whatsapp": "",
@@ -127,7 +127,7 @@
   ],
   "dinamikBolumler": [
     {
-      "baslik": "Korkmaz Batman Mağazası",
+      "baslik": "Gölge Çeyiz Mağazası",
       "duzen": "sol-metin-sag-gorsel",
       "metinler": [
         {
@@ -180,7 +180,7 @@
     },
     {
       "gorsel": "https://images.unsplash.com/photo-1584990347449-a4833c3c1e8a?q=80&w=1600&auto=format&fit=crop",
-      "ustYazi": "KORKMAZ BATMAN",
+      "ustYazi": "GÖLGE ÇEYİZ",
       "baslik": "Korkmaz kalitesiyle tanışın",
       "aciklama": "Nitelikli çelik tencereler, döküm tavalar ve çaydanlıklar; mağazamızda yakından inceleyebilirsiniz.",
       "btnYazi": "Pişirme Ürünleri",

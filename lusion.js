@@ -1,5 +1,5 @@
 /* =========================================================
-   KORKMAZ BATMAN — lusion.js
+   GÖLGE ÇEYİZ — lusion.js
    İmleç, reveal animasyonları, marquee, hero sayaç, manyetik butonlar,
    header küçülme, ilerleme çubuğu, kısa açılış perdesi.
    Halka açık sayfalarda yüklenir; admin / barkodda yüklenmez.
@@ -105,7 +105,7 @@
         var adlar = $$("#menuKategoriler a").map(function (a) { return a.textContent.trim().toUpperCase(); }).filter(Boolean);
         if (!adlar.length) return;
 
-        var metin = adlar.concat(["KORKMAZ BATMAN", "MUTFAK", "SOFRA"]).join("  \u2726  ") + "  \u2726  ";
+        var metin = adlar.concat(["GÖLGE ÇEYİZ", "MUTFAK", "SOFRA"]).join("  \u2726  ") + "  \u2726  ";
         var m = document.createElement("div");
         m.className = "marquee";
         m.setAttribute("aria-hidden", "true");

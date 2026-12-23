@@ -1,5 +1,5 @@
 /* =========================================================
-   KORKMAZ BATMAN — Firebase yapılandırması ve ortak veri katmanı
+   GÖLGE ÇEYİZ — Firebase yapılandırması ve ortak veri katmanı
    Tüm sayfalarda (index / kategoriler / admin) bu dosya yüklenir.
 
    Veri akışı:

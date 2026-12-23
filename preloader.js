@@ -1,7 +1,7 @@
 /* =========================================================
-   KORKMAZ BATMAN — tasarımlı yükleme ekranı (v5)
+   GÖLGE ÇEYİZ — tasarımlı yükleme ekranı (v5)
    - Arka plan: yavaşça nefes alan renk ışığı (Lusion paleti)
-   - Üstte KORKMAZ BATMAN (yüzdeyle hafif büyür)
+   - Üstte GÖLGE ÇEYİZ (yüzdeyle hafif büyür)
    - Ortada SVG halka: gradyan ilerleme + dönen dış yay
    - Halkanın içinde büyük yüzde
    - Altta "YÜKLENİYOR..." animasyonlu noktalar
@@ -69,7 +69,7 @@
 
     var marka = document.createElement("div");
     marka.className = "gp-marka";
-    marka.textContent = "KORKMAZ BATMAN";
+    marka.textContent = "GÖLGE ÇEYİZ";
     ic.appendChild(marka);
 
     var halka = document.createElement("div");

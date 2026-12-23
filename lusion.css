@@ -1,5 +1,5 @@
 /* =========================================================
-   KORKMAZ BATMAN — lusion.co tarzı AÇIK arayüz katmanı
+   GÖLGE ÇEYİZ — lusion.co tarzı AÇIK arayüz katmanı
    lusion.co renk değişkenleri:
    #f0f1fa (off-white zemin) · #000 · #1a2ffb · #071bdf
    #ff4c41 · #c1ff00 · #8832f7 · #ff00ff · #00ffff · #2b2e3a
@@ -449,7 +449,7 @@ footer {
     text-align: center;
 }
 footer::before {
-    content: "KORKMAZ BATMAN";
+    content: "GÖLGE ÇEYİZ";
     display: block;
     font-family: "Space Grotesk", system-ui;
     font-size: clamp(38px, 10vw, 150px);
