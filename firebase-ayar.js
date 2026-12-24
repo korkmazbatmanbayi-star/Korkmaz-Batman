@@ -1,5 +1,5 @@
 /* =========================================================
-   TRENDS HOME — Firebase (eski) veri katmanı
+   MERVE HOME — Firebase (eski) veri katmanı
    NOT: Firebase kota/askı sorunları nedeniyle SDK scriptleri kaldırıldı.
    Bu dosya yalnızca admin.html'de yüklenir; SDK olmadığı için FB = null olur
    ve panel GitHub + veri.json + yerel taslak modunda çalışır.
