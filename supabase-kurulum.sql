@@ -1,4 +1,4 @@
--- MERVE HOME — Supabase kurulumu (guvenli / tekrar calistirilabilir)
+-- GÖLGE TİCARET — Supabase kurulumu (guvenli / tekrar calistirilabilir)
 -- NOT: Ilk veri Supabase'e yuklendi. Bu dosya veri EKLEMEZ veya SILMEZ; sadece tablo, RLS ve depoyu hazirlar.
 -- Yazma yetkisi: sadece asagidaki admin kullanici UID'si.
 -- Admin kullanicisi degisirse bu UID'yi guncelleyin (Authentication -> Users -> UID).

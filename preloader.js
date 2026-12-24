@@ -1,7 +1,7 @@
 /* =========================================================
-   MERVE HOME — tasarımlı yükleme ekranı (v5)
+   GÖLGE TİCARET — tasarımlı yükleme ekranı (v5)
    - Arka plan: yavaşça nefes alan renk ışığı (Lusion paleti)
-   - Üstte MERVE HOME (yüzdeyle hafif büyür)
+   - Üstte GÖLGE TİCARET (yüzdeyle hafif büyür)
    - Ortada SVG halka: gradyan ilerleme + dönen dış yay
    - Halkanın içinde büyük yüzde
    - Altta "YÜKLENİYOR..." animasyonlu noktalar
@@ -38,6 +38,8 @@
         "gap:26px;padding:0 18px;text-align:center;}" +
         ".gp-marka{font-size:clamp(15px,1.8vw,22px);font-weight:700;letter-spacing:.32em;text-indent:.32em;" +
         "text-transform:uppercase;color:#000;line-height:1;transform:scale(.94);transform-origin:center center;}" +
+        ".gp-marka-alt{font-size:clamp(9px,1.05vw,12px);font-weight:600;letter-spacing:.28em;text-indent:.28em;" +
+        "text-transform:uppercase;color:rgba(0,0,0,.55);line-height:1;margin-top:-18px;}" +
         ".gp-halka{position:relative;width:clamp(124px,15vw,176px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;}" +
         ".gp-svg{position:absolute;inset:0;width:100%;height:100%;}" +
         ".gp-svg-arc{transition:stroke-dashoffset .2s linear;}" +
@@ -69,8 +71,13 @@
 
     var marka = document.createElement("div");
     marka.className = "gp-marka";
-    marka.textContent = "MERVE HOME";
+    marka.textContent = "GÖLGE TİCARET";
     ic.appendChild(marka);
+
+    var markaAlt = document.createElement("div");
+    markaAlt.className = "gp-marka-alt";
+    markaAlt.textContent = "Gölge Çeyiz · Gölge Mutfak";
+    ic.appendChild(markaAlt);
 
     var halka = document.createElement("div");
     halka.className = "gp-halka";

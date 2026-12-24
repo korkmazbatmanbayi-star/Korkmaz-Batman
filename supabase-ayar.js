@@ -1,5 +1,5 @@
 /* =========================================================
-   MERVE HOME — Supabase bağlantısı (veri + giriş + görsel)
+   GÖLGE TİCARET — Supabase bağlantısı (veri + giriş + görsel)
    Proje: vaasarxllbrvprfvcpno (eu-west-1)
    Publishable key herkese açıktır; güvenliği RLS kuralları sağlar.
    ========================================================= */
@@ -9,7 +9,7 @@ const SUPABASE_KEY = "sb_publishable_F8HeaYNz5itqBANFGIGZjw_LpNrtYJN";
 const SB = (function () {
     "use strict";
 
-    const OTURUM_ANAHTARI = "merveSbOturum";
+    const OTURUM_ANAHTARI = "golgeSbOturum";
 
     function oku() {
         try { return JSON.parse(localStorage.getItem(OTURUM_ANAHTARI)); } catch { return null; }

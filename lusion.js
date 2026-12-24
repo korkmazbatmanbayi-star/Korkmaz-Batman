@@ -1,5 +1,5 @@
 /* =========================================================
-   MERVE HOME — lusion.js
+   GÖLGE TİCARET — lusion.js
    İmleç, reveal animasyonları, marquee, hero sayaç, manyetik butonlar,
    header küçülme, ilerleme çubuğu, kısa açılış perdesi.
    Halka açık sayfalarda yüklenir; admin / barkodda yüklenmez.
@@ -105,7 +105,7 @@
         var adlar = $$("#menuKategoriler a").map(function (a) { return a.textContent.trim().toUpperCase(); }).filter(Boolean);
         if (!adlar.length) return;
 
-        var metin = adlar.concat(["MERVE HOME", "MUTFAK", "SOFRA"]).join("  \u2726  ") + "  \u2726  ";
+        var metin = adlar.concat(["GÖLGE TİCARET", "MUTFAK", "SOFRA"]).join("  \u2726  ") + "  \u2726  ";
         var m = document.createElement("div");
         m.className = "marquee";
         m.setAttribute("aria-hidden", "true");

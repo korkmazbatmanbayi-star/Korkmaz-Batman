@@ -518,3 +518,11 @@ nav a.aktif { color: var(--kirmizi); border-bottom: 2px solid var(--kirmizi); pa
 .prof-liste .satir { justify-content: flex-start; }
 .prof-liste .satir .urun-bilgi { flex: 1; min-width: 0; }
 .prof-liste .satir .satir-butonlar { flex-wrap: wrap; justify-content: flex-end; }
+
+/* Admin logo alt marka notu */
+.giris-kutu h2 .logo-alt,
+.admin-sidebar h2 .logo-alt {
+    display: block; margin-top: 6px;
+    font-family: inherit; font-size: 9px; font-weight: 600; letter-spacing: .2em;
+    text-transform: uppercase; color: #8b949e !important; line-height: 1; white-space: nowrap;
+}
