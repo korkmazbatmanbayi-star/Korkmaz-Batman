@@ -19,10 +19,10 @@
             <div class="form-grup"><label>Şifre</label><input id="girisSifre" type="password" autocomplete="current-password" required></div>
             <button type="submit" class="btn-primary" id="girisBtn">Giriş Yap</button>
             <p id="girisHata" class="giris-hata"></p>
-            <button type="button" class="giris-ikincil" id="yerelBtn">İnternet yok — yerel taslak modunda devam et</button>
+            <button type="button" class="giris-ikincil" id="yerelBtn">Bağlanmadan devam et (yerel taslak)</button>
             <p class="giris-not">
-                İlk kullanım: <b>Firebase Console → Authentication → Users → Add user</b> ile
-                bir e-posta ve şifre oluşturun, sonra burada giriş yapın.
+                Giriş: Supabase panelinde <b>Authentication → Users → Add user</b> ile oluşturduğun
+                e-posta ve şifre.
             </p>
         </form>
     </div>
@@ -55,9 +55,8 @@
 
         <div id="yerelUyari" class="yayin-uyari">
             <span>ℹ️</span>
-            <span><b>Yayın modu:</b> Site, GitHub'daki <b>veri.json</b> dosyasından yayınlanır; Firebase kullanılmıyor.
-                Değişiklikler önce bu tarayıcıda kaydedilir. <b>Yayınla / Yedekle</b> → GitHub token girip
-                <b>"Kaydet ve Yayınla"</b> dediğinde siteye yansır. Token girmezsen <b>veri.json İndir</b> ile indirip repoya yükleyebilirsin.</span>
+            <span><b>Yayın modu:</b> Veriler Supabase'de tutulur; giriş yaptığında değişiklikler <b>anında siteye yansır</b>.
+                <b>Kaydet ve Yayınla</b> yeterli. Bağlantı yoksa veya giriş yapmadan devam edersen değişiklikler yalnızca bu tarayıcıda (yerel taslak) kalır.</span>
         </div>
 
         <div id="tab-urunler" class="tab-pane active">
@@ -244,7 +243,7 @@
                 </div>
             </div>
 
-            <div class="prof-form">
+            <div class="prof-form" style="display:none;">
                 <h3>GitHub ile Otomatik Yayın</h3>
                 <p style="font-size:14px; color:#8b949e; margin-bottom:15px;">
                     Token girersen <b>"Kaydet ve Yayınla"</b> veriyi doğrudan GitHub'daki
@@ -270,7 +269,7 @@
     </div>
 
     <!-- Firebase -->
-    <script defer src="firebase-ayar.js"></script>
+    <script src="supabase-ayar.js?v=1"></script>
     <script src="barkod.js"></script>
 
     <script>
@@ -317,12 +316,12 @@
         async function verileriGetir() {
             let veri = null;
 
-            if (!yerelMod && typeof FB !== "undefined" && FB && FB.hazir) {
+            if (!yerelMod && typeof SB !== "undefined" && SB) {
                 try {
-                    const f = await FB.veriYukle();
-                    if (f && Array.isArray(f.urunler)) veri = f;
+                    const s = await SB.veriGetir();
+                    if (s && Array.isArray(s.urunler)) veri = s;
                 } catch (e) {
-                    console.warn("Firebase okunamadı, yedeğe geçiliyor:", e && (e.code || e.message));
+                    console.warn("Supabase okunamadı, yedeğe geçiliyor:", e && (e.message || e));
                 }
             }
 
@@ -430,32 +429,26 @@
 
         /* ---------- Yayınlama ---------- */
         async function yayinla(sessiz) {
-            if (yerelMod || typeof FB === "undefined" || !FB || !FB.hazir) {
-                const ok = yaz("korkmazUrunler", urunler) && yaz("korkmazKategoriler", kategoriler) &&
-                           yaz("korkmazDinamik", dinamikBolumler) && yaz("korkmazAyarlar", ayarlar) &&
-                           yaz("korkmazHero", heroSlaytlar) && yaz("korkmazIletisimUst", iletisimUst) &&
-                           yaz("korkmazVitrin", vitrin);
-                if (!ok) return false;
+            // Yerel yedek her zaman yazilsin
+            yaz("korkmazUrunler", urunler);
+            yaz("korkmazKategoriler", kategoriler);
+            yaz("korkmazDinamik", dinamikBolumler);
+            yaz("korkmazAyarlar", ayarlar);
+            yaz("korkmazHero", heroSlaytlar);
+            yaz("korkmazIletisimUst", iletisimUst);
+            yaz("korkmazVitrin", vitrin);
 
-                if (ghHazirMi()) {
-                    try {
-                        await ghVeriYayinla();
-                        if (!sessiz) durum("Yayınlandı ✓ (GitHub) — site ~1 dakika içinde güncellenir.", "ok");
-                    } catch (e) {
-                        if (!sessiz) durum("Yerel kaydedildi ama GitHub'a yayınlanamadı: " + (e.message || e), "hata");
-                    }
-                    return true;
-                }
-
-                if (!sessiz) durum("Yerel taslak kaydedildi. Siteye yansıması için veri.json indirip yükleyin.", "uyari");
+            if (yerelMod || typeof SB === "undefined" || !SB) {
+                if (!sessiz) durum("Yerel taslak kaydedildi (bu tarayıcıda). Yayınlamak için giriş yapın.", "uyari");
                 return true;
             }
+
             try {
-                await FB.veriKaydet({ ayarlar, kategoriler, urunler, dinamikBolumler, heroSlaytlar, iletisimUst, vitrin });
+                await SB.veriKaydet({ ayarlar, kategoriler, urunler, dinamikBolumler, heroSlaytlar, iletisimUst, vitrin });
                 if (!sessiz) durum("Yayınlandı ✓ Değişiklikler sitede anında görünüyor.", "ok");
                 return true;
             } catch (e) {
-                durum("Yayınlanamadı: " + ((e && (e.code || e.message)) || "bilinmeyen hata"), "hata");
+                durum("Yayınlanamadı: " + ((e && (e.message || e)) || "bilinmeyen hata"), "hata");
                 console.error(e);
                 return false;
             }
@@ -463,14 +456,12 @@
 
         /* ---------- Giriş ---------- */
         function girisHatasi(err) {
-            const kod = (err && err.code) || "";
-            if (kod.indexOf("invalid-credential") >= 0 || kod.indexOf("wrong-password") >= 0) return "E-posta veya şifre hatalı.";
-            if (kod.indexOf("user-not-found") >= 0) return "Bu e-posta ile kullanıcı yok. Firebase Console → Authentication → Users → Add user ile oluşturun.";
-            if (kod.indexOf("too-many-requests") >= 0) return "Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar deneyin.";
-            if (kod.indexOf("operation-not-allowed") >= 0) return "E-posta/Şifre girişi kapalı. Firebase Console → Authentication → Sign-in method → Email/Password → Enable.";
-            if (kod.indexOf("invalid-email") >= 0) return "Geçersiz e-posta adresi.";
-            if (kod.indexOf("network-request-failed") >= 0) return "İnternet bağlantısı yok.";
-            return (err && err.message) || "Giriş yapılamadı.";
+            const m = String((err && (err.message || err.error_description || err.msg)) || "");
+            if (/invalid login credentials|invalid_credentials/i.test(m)) return "E-posta veya şifre hatalı.";
+            if (/email not confirmed/i.test(m)) return "E-posta henüz onaylanmamış.";
+            if (/too many|rate limit/i.test(m)) return "Çok fazla deneme. Biraz sonra tekrar deneyin.";
+            if (/failed to fetch|network/i.test(m)) return "İnternet bağlantısı yok.";
+            return m || "Giriş yapılamadı.";
         }
 
         function girisEkrani(goster) {
@@ -486,15 +477,21 @@
         $("girisForm").onsubmit = async e => {
             e.preventDefault();
             $("girisHata").textContent = "";
-            if (typeof FB === "undefined" || !FB || !FB.authHazir) {
-                $("girisHata").textContent = "Firebase'e ulaşılamıyor. İnternetinizi kontrol edin veya yerel modu kullanın.";
+            if (typeof SB === "undefined" || !SB) {
+                $("girisHata").textContent = "Supabase bağlantısı yüklenemedi. Yerel modu kullanabilirsin.";
                 return;
             }
             const btn = $("girisBtn");
             btn.disabled = true;
             btn.textContent = "Giriş yapılıyor...";
             try {
-                await FB.girisYap($("girisEmail").value.trim(), $("girisSifre").value);
+                const o = await SB.girisYap($("girisEmail").value.trim(), $("girisSifre").value);
+                oturumEmail = (o && o.email) || $("girisEmail").value.trim();
+                yerelMod = false;
+                girisEkrani(false);
+                oturumYaz();
+                $("girisSifre").value = "";
+                if (!yuklendi) verileriYukle();
             } catch (err) {
                 $("girisHata").textContent = girisHatasi(err);
             } finally {
@@ -511,10 +508,12 @@
             durum("Yerel taslak modundasınız. Değişiklikler sadece bu tarayıcıda tutulur.", "uyari");
         };
 
-        $("cikisBtn").onclick = () => {
-            if (typeof FB !== "undefined" && FB && FB.authHazir && !yerelMod) FB.cikisYap();
+        $("cikisBtn").onclick = async () => {
+            if (typeof SB !== "undefined" && SB) { try { await SB.cikisYap(); } catch { } }
             yerelMod = false;
             yuklendi = false;
+            oturumEmail = "";
+            oturumYaz();
             girisEkrani(true);
             $("girisSifre").value = "";
         };
@@ -810,21 +809,15 @@
         async function dosyaResmi(dosya, klasor, ad, maxBoy, kalite) {
             const blob = await kucultBlob(dosya, maxBoy, kalite);
 
-            if (!yerelMod && typeof FB !== "undefined" && FB && FB.storage) {
+            if (typeof SB !== "undefined" && SB) {
                 try {
-                    return await FB.resimYukle(blob, `${klasor}/${ad}.jpg`);
+                    const yol = klasor + "/" + ad + "-" + Date.now() + ".jpg";
+                    return await SB.gorselYukle(blob, yol, "image/jpeg");
                 } catch (e) {
-                    console.warn("Firebase Storage'a yüklenemedi, yedek yola geçiliyor:", e);
-                }
-            }
-
-            if (ghHazirMi()) {
-                try {
-                    return await ghGorselYukle(blob, `${klasor}/${ad}.jpg`);
-                } catch (e) {
-                    alert("Görsel GitHub'a yüklenemedi: " + (e.message || e) +
-                        "\n\nToken'ın 'Contents: Read and write' izni olduğundan ve depo adının doğru olduğundan emin ol.");
-                    throw e;
+                    console.warn("Supabase Storage'a yüklenemedi, gömülü veriye geçiliyor:", e);
+                    if (!yerelMod) {
+                        durum("Görsel Supabase'e yüklenemedi: " + ((e && e.message) || e), "hata");
+                    }
                 }
             }
 
@@ -915,7 +908,7 @@
             if (sil && confirm("Bu ürün silinsin mi?")) {
                 const u = urunler.find(x => x.id === sil);
                 urunler = urunler.filter(x => x.id !== sil);
-                if (u && u.resim && typeof FB !== "undefined" && FB && !yerelMod) FB.resimSil(u.resim);
+                if (u && u.resim && typeof SB !== "undefined" && SB && !yerelMod) SB.gorselSil(u.resim);
                 if (duzenlenen === sil) {
                     duzenlenen = null;
                     $("formBaslik").textContent = "Yeni Ürün Ekle";
@@ -1420,45 +1413,31 @@
             oturumYaz();
             ghFormuDoldur();
 
-            // Giriş ekranı gerekip gerekmediğine karar ver
-            const girisGerekli = girisZorla || await authServisiCalisiyor();
-
-            if (!girisGerekli) {
+            if (typeof SB === "undefined" || !SB) {
                 yerelMod = true;
                 girisEkrani(false);
-                oturumYaz();
-                if ($("cikisBtn")) $("cikisBtn").style.display = "none";
                 if ($("yerelUyari")) $("yerelUyari").classList.add("gorunur");
+                if ($("cikisBtn")) $("cikisBtn").style.display = "none";
+                oturumYaz();
                 verileriYukle();
                 return;
             }
 
+            let oturum = null;
+            try { oturum = await SB.oturum(); } catch { oturum = null; }
+
+            if (oturum && oturum.access_token && !girisZorla) {
+                oturumEmail = oturum.email || "";
+                yerelMod = false;
+                girisEkrani(false);
+                oturumYaz();
+                verileriYukle();
+                return;
+            }
+
+            oturumEmail = "";
+            oturumYaz();
             girisEkrani(true);
-
-            if (typeof FB === "undefined" || !FB) {
-                $("girisHata").textContent = "Firebase SDK yüklenemedi (internet yok). Yerel modu kullanabilirsiniz.";
-                $("girisBtn").disabled = true;
-                return;
-            }
-
-            if (!FB.authHazir) {
-                $("girisHata").textContent = "Firebase Auth yüklenemedi. Yerel modu kullanabilirsiniz.";
-                $("girisBtn").disabled = true;
-                return;
-            }
-
-            FB.durumDinle(kullanici => {
-                if (kullanici) {
-                    oturumEmail = kullanici.email || "";
-                    girisEkrani(false);
-                    oturumYaz();
-                    if (!yuklendi) verileriYukle();
-                } else {
-                    oturumEmail = "";
-                    oturumYaz();
-                    if (!yerelMod) girisEkrani(true);
-                }
-            });
         });
     </script>
 </body>

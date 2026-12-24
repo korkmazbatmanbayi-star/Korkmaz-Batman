@@ -7,6 +7,7 @@
     <title>Barkod Etiketleri | Trends Home</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="style-ek.css">
+    <script src="supabase-ayar.js?v=1"></script>
 </head>
 <body class="etiket-body">
 
@@ -70,12 +71,12 @@
         async function verileriGetir() {
             let veri = null;
 
-            if (typeof FB !== "undefined" && FB && FB.hazir) {
+            if (typeof SB !== "undefined" && SB) {
                 try {
-                    const f = await FB.veriYukle();
-                    if (f && Array.isArray(f.urunler)) veri = f;
+                    const s = await SB.veriGetir();
+                    if (s && Array.isArray(s.urunler)) veri = s;
                 } catch (e) {
-                    console.warn("Firebase okunamadı, yedeğe geçiliyor:", e && (e.code || e.message));
+                    console.warn("Supabase okunamadi, yedege geciliyor:", e && (e.message || e));
                 }
             }
 

@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="style-ek.css">
     <link rel="stylesheet" href="lusion.css?v=7">
+    <script src="supabase-ayar.js?v=1"></script>
 </head>
 <body>
     <div class="ustbar"><div class="kap">
@@ -162,13 +163,13 @@
             let veri = null;
             let canli = false;
 
-            // 1) Firebase Firestore
-            if (typeof FB !== "undefined" && FB && FB.hazir) {
+            // 1) Supabase
+            if (typeof SB !== "undefined" && SB) {
                 try {
-                    const f = await FB.veriYukle();
-                    if (f && Array.isArray(f.urunler)) { veri = f; canli = true; }
+                    const s = await SB.veriGetir();
+                    if (s && Array.isArray(s.urunler)) { veri = s; canli = true; }
                 } catch (e) {
-                    console.warn("Firebase okunamadı, yedeğe geçiliyor:", e && (e.code || e.message));
+                    console.warn("Supabase okunamadi, yedege geciliyor:", e && (e.message || e));
                 }
             }
 
