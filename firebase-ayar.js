@@ -1,8 +1,11 @@
 /* =========================================================
-   TRENDS HOME — Firebase yapılandırması ve ortak veri katmanı
-   Tüm sayfalarda (index / kategoriler / admin) bu dosya yüklenir.
+   TRENDS HOME — Firebase (eski) veri katmanı
+   NOT: Firebase kota/askı sorunları nedeniyle SDK scriptleri kaldırıldı.
+   Bu dosya yalnızca admin.html'de yüklenir; SDK olmadığı için FB = null olur
+   ve panel GitHub + veri.json + yerel taslak modunda çalışır.
+   İleride Firebase'e dönmek istenirse SDK scriptleri geri eklenmelidir.
 
-   Veri akışı:
+   Veri akışı (eski):
      Firestore  site/veri  ->  { ayarlar, kategoriler, urunler, dinamikBolumler }
      Görseller  Storage    ->  urunler/*, kategoriler/*, bolumler/*
    ========================================================= */

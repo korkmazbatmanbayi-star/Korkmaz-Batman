@@ -54,9 +54,10 @@
         <div id="durumCubugu" class="durum-cubugu"></div>
 
         <div id="yerelUyari" class="yayin-uyari">
-            <span>⚠️</span>
-            <span><b>Yerel mod:</b> Firebase'e bağlanılamıyor (proje askıda). Değişiklikler yalnızca bu tarayıcıda tutulur.
-                Yayınlamak için <b>Yayınla / Yedekle</b> → <b>veri.json İndir</b> yapıp dosyayı GitHub'dakiyle değiştirin.</span>
+            <span>ℹ️</span>
+            <span><b>Yayın modu:</b> Site, GitHub'daki <b>veri.json</b> dosyasından yayınlanır; Firebase kullanılmıyor.
+                Değişiklikler önce bu tarayıcıda kaydedilir. <b>Yayınla / Yedekle</b> → GitHub token girip
+                <b>"Kaydet ve Yayınla"</b> dediğinde siteye yansır. Token girmezsen <b>veri.json İndir</b> ile indirip repoya yükleyebilirsin.</span>
         </div>
 
         <div id="tab-urunler" class="tab-pane active">
@@ -231,8 +232,8 @@
             <div class="prof-form">
                 <h3>Yedek İndir</h3>
                 <p style="font-size:14px; color:#8b949e; margin-bottom:15px;">
-                    Tüm ürün, kategori, bölüm ve ayarların tek dosyalık yedeği. Görseller artık dosyanın içinde değil,
-                    Firebase Storage'da tutulur — yedek dosyası bu yüzden küçüktür.
+                    Tüm ürün, kategori, bölüm ve ayarların tek dosyalık yedeği. Görseller dosyanın içinde değil,
+                    GitHub deposundaki <b>gorseller/</b> klasöründe tutulur — yedek dosyası bu yüzden küçüktür.
                 </p>
                 <button class="btn-primary" id="indir" style="margin-bottom:20px;">📥 veri.json İndir</button>
                 <h3 style="margin-top:20px;">Yedekten Geri Yükle</h3>
@@ -244,9 +245,9 @@
             </div>
 
             <div class="prof-form">
-                <h3>GitHub ile Otomatik Yayın (geçici)</h3>
+                <h3>GitHub ile Otomatik Yayın</h3>
                 <p style="font-size:14px; color:#8b949e; margin-bottom:15px;">
-                    Firebase askıda olduğu sürece: token girersen <b>"Kaydet ve Yayınla"</b> veriyi doğrudan GitHub'daki
+                    Token girersen <b>"Kaydet ve Yayınla"</b> veriyi doğrudan GitHub'daki
                     <b>veri.json</b>'a yazar (indir/yükle gerekmez) ve bilgisayardan seçtiğin fotoğraflar repoya yüklenip
                     <b>gerçek bir link</b> olur. Token yalnızca bu tarayıcıda saklanır, repoya yazılmaz.
                 </p>
@@ -269,10 +270,6 @@
     </div>
 
     <!-- Firebase -->
-    <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-    <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-    <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
     <script defer src="firebase-ayar.js"></script>
     <script src="barkod.js"></script>
 
