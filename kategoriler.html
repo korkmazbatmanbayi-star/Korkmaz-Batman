@@ -48,6 +48,7 @@
             </div>
 
             <div class="filtreler" id="filtreler"></div>
+            <div class="filtreler alt-filtreler" id="altFiltreler" style="display:none;"></div>
             <div class="urun-grid" id="urunAlani"></div>
             <div class="sayfalama-urun" id="urunSayfalama"></div>
         </section>
@@ -177,6 +178,7 @@
         let urunler = [], kategoriler = [], ayarlar = Object.assign({}, AYARLAR_VARSAYILAN);
         let liste = oku("korkmazListe") || {};
         let aktifKategori = "Tümü";
+        let aktifAlt = "Tümü";
         let aramaMetni = "";
         let siralama = "onerilen";
         let sayfa = 1;
@@ -219,6 +221,21 @@
             $("filtreler").innerHTML = adlar.map(ad =>
                 `<button type="button" class="${ad === aktifKategori ? "aktif" : ""}" data-filtre="${temizle(ad)}">${temizle(ad)}</button>`
             ).join("");
+
+            const altAlan = $("altFiltreler");
+            if (!altAlan) return;
+            if (aktifKategori === "Tümü") { altAlan.innerHTML = ""; altAlan.style.display = "none"; return; }
+            const altlar = [];
+            urunler.forEach(u => {
+                if (u.aktif === false || u.kategori !== aktifKategori) return;
+                if (u.altKategori && altlar.indexOf(u.altKategori) < 0) altlar.push(u.altKategori);
+            });
+            altlar.sort((a, b) => a.localeCompare(b, "tr"));
+            if (!altlar.length) { altAlan.innerHTML = ""; altAlan.style.display = "none"; return; }
+            altAlan.style.display = "";
+            altAlan.innerHTML = [`<button type="button" class="${aktifAlt === "Tümü" ? "aktif" : ""}" data-altfiltre="Tümü">Tümü</button>`]
+                .concat(altlar.map(ad => `<button type="button" class="${ad === aktifAlt ? "aktif" : ""}" data-altfiltre="${temizle(ad)}">${temizle(ad)}</button>`))
+                .join("");
         }
 
         function basligiGuncelle() {
@@ -243,6 +260,7 @@
             let d = urunler.filter(u => u.aktif !== false);
 
             if (aktifKategori !== "Tümü") d = d.filter(u => u.kategori === aktifKategori);
+            if (aktifAlt !== "Tümü") d = d.filter(u => u.altKategori === aktifAlt);
 
             const q = aramaMetni.trim().toLocaleLowerCase("tr");
             if (q) {
@@ -268,7 +286,7 @@
 
             return `<article class="urun-kart${tukendi ? " tukendi" : ""}">
                 <img src="${temizle(u.resim || BOS_RESIM)}" alt="${temizle(u.isim)}" loading="lazy">
-                <small>${temizle(u.kategori)}</small>
+                <small>${temizle(u.kategori)}${u.altKategori ? " · " + temizle(u.altKategori) : ""}</small>
                 <h4>${temizle(u.isim)}</h4>
                 <p>${temizle(u.aciklama || "")}</p>
                 ${tukendi ? `<span class="stok-etiket">Stokta yok</span>` : ""}
@@ -345,7 +363,7 @@
 
         // ---- Olaylar ----
         document.addEventListener("click", e => {
-            const el = e.target.closest("[data-filtre],[data-ekle],[data-arti],[data-eksi],[data-sifirla],[data-onceki],[data-sonraki]");
+            const el = e.target.closest("[data-filtre],[data-altfiltre],[data-ekle],[data-arti],[data-eksi],[data-sifirla],[data-onceki],[data-sonraki]");
             if (!el) return;
             const d = el.dataset;
 
@@ -357,8 +375,16 @@
                 sayfa++; urunleriCiz(); window.scrollTo({ top: 0, behavior: "smooth" });
                 return;
             }
+            if (d.altfiltre !== undefined) {
+                aktifAlt = d.altfiltre;
+                sayfa = 1;
+                filtreleriCiz();
+                urunleriCiz();
+                return;
+            }
             if (d.filtre !== undefined) {
                 aktifKategori = d.filtre;
+                aktifAlt = "Tümü";
                 sayfa = 1;
                 filtreleriCiz();
                 urunleriCiz();
@@ -387,6 +413,7 @@
             }
             if (d.sifirla !== undefined) {
                 aktifKategori = "Tümü";
+                aktifAlt = "Tümü";
                 aramaMetni = "";
                 siralama = "onerilen";
                 sayfa = 1;

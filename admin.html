@@ -646,7 +646,7 @@
                         <img src="${temizle(u.resim || BOS_RESIM)}" alt="" loading="lazy">
                         <span>
                             <b>${temizle(u.isim)}</b>${aktif ? "" : ' <span class="pasif-etiket">PASİF</span>'}<br>
-                            ${temizle(u.kategori)} · ${paraYaz(u.fiyat)}<br>
+                            ${temizle(u.kategori)}${u.altKategori ? " · " + temizle(u.altKategori) : ""} · ${paraYaz(u.fiyat)}<br>
                             <small class="urun-meta">${barkod ? "🏷️ " + temizle(barkod) + " · " : ""}${temizle(stokMetni(u))}</small>
                         </span>
                     </span>
