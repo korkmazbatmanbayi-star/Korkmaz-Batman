@@ -45,7 +45,7 @@ const SB = (function () {
     }
 
     async function veriGetir() {
-        const j = await istek("/rest/v1/site?id=eq.1&select=veri", { headers: basliklar() });
+        const j = await istek("/rest/v1/site?id=eq.1&select=veri", { headers: basliklar(), cache: "no-store" });
         if (!Array.isArray(j) || !j[0] || !j[0].veri) return null;
         return j[0].veri;
     }
