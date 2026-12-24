@@ -49,6 +49,7 @@
 
             <div class="filtreler" id="filtreler"></div>
             <div class="urun-grid" id="urunAlani"></div>
+            <div class="sayfalama-urun" id="urunSayfalama"></div>
         </section>
 
         <section class="ceyiz">
@@ -178,6 +179,8 @@
         let aktifKategori = "Tümü";
         let aramaMetni = "";
         let siralama = "onerilen";
+        let sayfa = 1;
+        const SAYFA_BOYUT = 24;
 
         function ayarlariYaz() {
             document.querySelectorAll("[data-ayar]").forEach(el => el.textContent = ayarlar[el.dataset.ayar] || "");
@@ -237,7 +240,7 @@
 
         // ---- Ürünler ----
         function gorunenUrunler() {
-            let d = urunler.slice();
+            let d = urunler.filter(u => u.aktif !== false);
 
             if (aktifKategori !== "Tümü") d = d.filter(u => u.kategori === aktifKategori);
 
@@ -283,10 +286,19 @@
                     <p>Aradığınız kriterlere uygun ürün bulunamadı.</p>
                     <button type="button" class="btn" data-sifirla="1">Filtreleri Temizle</button>
                 </div>`;
+                $("urunSayfalama").innerHTML = "";
                 return;
             }
 
-            $("urunAlani").innerHTML = d.map(urunKarti).join("");
+            const sayfaSayisi = Math.max(1, Math.ceil(d.length / SAYFA_BOYUT));
+            if (sayfa > sayfaSayisi) sayfa = sayfaSayisi;
+            if (sayfa < 1) sayfa = 1;
+            const bas = (sayfa - 1) * SAYFA_BOYUT;
+            $("urunAlani").innerHTML = d.slice(bas, bas + SAYFA_BOYUT).map(urunKarti).join("");
+            $("urunSayfalama").innerHTML = `
+                <button type="button" class="btn" data-onceki ${sayfa <= 1 ? "disabled" : ""}>‹ Önceki</button>
+                <span class="sayfa-not">Sayfa ${sayfa} / ${sayfaSayisi} · ${d.length} ürün</span>
+                <button type="button" class="btn" data-sonraki ${sayfa >= sayfaSayisi ? "disabled" : ""}>Sonraki ›</button>`;
         }
 
         // ---- Sipariş listesi ----
@@ -299,7 +311,7 @@
         }
 
         function listeyiCiz() {
-            const secili = urunler.filter(u => liste[u.id] && Number(liste[u.id]) > 0);
+            const secili = urunler.filter(u => u.aktif !== false && liste[u.id] && Number(liste[u.id]) > 0);
 
             $("adet").textContent = secili.reduce((t, u) => t + Number(liste[u.id]), 0);
 
@@ -333,12 +345,21 @@
 
         // ---- Olaylar ----
         document.addEventListener("click", e => {
-            const el = e.target.closest("[data-filtre],[data-ekle],[data-arti],[data-eksi],[data-sifirla]");
+            const el = e.target.closest("[data-filtre],[data-ekle],[data-arti],[data-eksi],[data-sifirla],[data-onceki],[data-sonraki]");
             if (!el) return;
             const d = el.dataset;
 
+            if (d.onceki !== undefined) {
+                if (sayfa > 1) { sayfa--; urunleriCiz(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+                return;
+            }
+            if (d.sonraki !== undefined) {
+                sayfa++; urunleriCiz(); window.scrollTo({ top: 0, behavior: "smooth" });
+                return;
+            }
             if (d.filtre !== undefined) {
                 aktifKategori = d.filtre;
+                sayfa = 1;
                 filtreleriCiz();
                 urunleriCiz();
                 urlGuncelle();
@@ -368,6 +389,7 @@
                 aktifKategori = "Tümü";
                 aramaMetni = "";
                 siralama = "onerilen";
+                sayfa = 1;
                 $("arama").value = "";
                 $("siralama").value = "onerilen";
                 filtreleriCiz();
@@ -394,8 +416,8 @@
             listeyiCiz();
             urunleriCiz();
 
-            $("arama").addEventListener("input", e => { aramaMetni = e.target.value; urunleriCiz(); });
-            $("siralama").addEventListener("change", e => { siralama = e.target.value; urunleriCiz(); });
+            $("arama").addEventListener("input", e => { aramaMetni = e.target.value; sayfa = 1; urunleriCiz(); });
+            $("siralama").addEventListener("change", e => { siralama = e.target.value; sayfa = 1; urunleriCiz(); });
 
             $("listeAc").onclick = cekmeceAc;
             $("listeKapat").onclick = cekmeceKapat;
@@ -407,7 +429,7 @@
                 "Merhaba " + (ayarlar.magazaAdi || "") + ", çeyiz hazırlığı için ürünler hakkında bilgi almak istiyorum.");
 
             $("gonder").onclick = () => {
-                const secili = urunler.filter(u => liste[u.id] && Number(liste[u.id]) > 0);
+                const secili = urunler.filter(u => u.aktif !== false && liste[u.id] && Number(liste[u.id]) > 0);
                 if (!secili.length) return alert("Önce listeye ürün ekleyin.");
 
                 const satirlar = secili.map(u =>

@@ -494,3 +494,27 @@ nav a.aktif { color: var(--kirmizi); border-bottom: 2px solid var(--kirmizi); pa
 .vt-urun-satir input { accent-color: #238636; width: 16px; height: 16px; }
 .vt-urun-satir span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vt-urun-satir small { color: #8b949e; white-space: nowrap; }
+
+
+/* ===== Admin: toplu işlemler, aktif/pasif, sayfalama ===== */
+.aktif-satir { display: flex; align-items: center; gap: 8px; color: #c9d1d9; font-size: 14px; cursor: pointer; }
+.aktif-satir input { width: 16px; height: 16px; accent-color: #238636; }
+.toplu-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 10px 0 8px; padding: 12px; border: 1px solid #30363d; border-radius: 8px; background: #0d1117; }
+.toplu-sec { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #c9d1d9; cursor: pointer; }
+.toplu-sec input { width: 16px; height: 16px; accent-color: #238636; }
+.toplu-grup { display: inline-flex; align-items: center; gap: 6px; }
+.toplu-sayi { font-size: 12px; color: #8b949e; }
+.toplu-sayi-giris { width: 100px; background: #0d1117; border: 1px solid #30363d; color: #c9d1d9; border-radius: 6px; padding: 7px 9px; font-size: 13px; }
+.toplu-secim { background: #0d1117; border: 1px solid #30363d; color: #c9d1d9; border-radius: 6px; padding: 7px 9px; font-size: 13px; }
+.toplu-bar .btn-mini { background: #21262d; color: #c9d1d9; border: 1px solid #30363d; border-radius: 6px; padding: 7px 10px; font-size: 12px; cursor: pointer; }
+.toplu-bar .btn-mini:hover { background: #30363d; }
+.sec-kutu { width: 16px; height: 16px; accent-color: #238636; flex-shrink: 0; }
+.satir.pasif { opacity: .55; }
+.pasif-etiket { font-size: 10px; font-weight: 700; color: #f0c674; border: 1px solid #9e6a03; border-radius: 4px; padding: 1px 5px; margin-left: 4px; letter-spacing: .04em; }
+.sayfa-bilgi { font-size: 12px; color: #8b949e; margin: 4px 0 8px; }
+.sayfalama { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 14px; font-size: 13px; color: #8b949e; }
+.sayfalama .btn-mini { background: #21262d; color: #c9d1d9; border: 1px solid #30363d; border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+.sayfalama .btn-mini:disabled { opacity: .4; cursor: default; }
+.prof-liste .satir { justify-content: flex-start; }
+.prof-liste .satir .urun-bilgi { flex: 1; min-width: 0; }
+.prof-liste .satir .satir-butonlar { flex-wrap: wrap; justify-content: flex-end; }

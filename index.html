@@ -229,7 +229,7 @@
         }
 
         function listeyiCiz() {
-            const secili = urunler.filter(u => liste[u.id] && Number(liste[u.id]) > 0);
+            const secili = urunler.filter(u => u.aktif !== false && liste[u.id] && Number(liste[u.id]) > 0);
 
             $("adet").textContent = secili.reduce((t, u) => t + Number(liste[u.id]), 0);
 
@@ -437,8 +437,8 @@
             const alan = $("vitrinAlani");
             if (!alan) return;
             const secili = (vitrinVeri.urunler && vitrinVeri.urunler.length
-                ? vitrinVeri.urunler.map(id => urunler.find(u => u.id === id)).filter(Boolean)
-                : urunler.slice(0, 4));
+                ? vitrinVeri.urunler.map(id => urunler.find(u => u.id === id)).filter(u => u && u.aktif !== false)
+                : urunler.filter(u => u.aktif !== false).slice(0, 4));
             const bolum = $("vitrin");
             if (!secili.length) { if (bolum) bolum.style.display = "none"; return; }
             if (bolum) bolum.style.display = "";
@@ -510,7 +510,7 @@
             $("listeKapat").onclick = cekmeceKapat;
 
             $("gonder").onclick = () => {
-                const secili = urunler.filter(u => liste[u.id] && Number(liste[u.id]) > 0);
+                const secili = urunler.filter(u => u.aktif !== false && liste[u.id] && Number(liste[u.id]) > 0);
                 if (!secili.length) return alert("Önce listeye ürün ekleyin.");
 
                 const satirlar = secili.map(u =>

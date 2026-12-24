@@ -90,6 +90,9 @@
                         <input id="dosya" type="file" accept="image/*">
                         <small id="mevcutResimBilgi" style="color:#8b949e; display:none; margin-top:5px;">Mevcut resim var, değiştirmek için yeni dosya seçin.</small>
                     </div>
+                    <div class="form-grup">
+                        <label class="aktif-satir"><input type="checkbox" id="aktif" checked> Aktif (sitede görünsün)</label>
+                    </div>
                     <button type="submit" class="btn-primary">Kaydet ve Yayınla</button>
                 </form>
             </div>
@@ -99,7 +102,30 @@
                     <button type="button" class="btn-mini" id="hepsiEtiket">🏷️ Tüm Etiketler</button>
                 </div>
                 <input id="urunAra" class="arama-kutu" type="search" placeholder="Ürün adı veya barkod ara… (barkod okuyucuyla okutabilirsiniz)">
+                <div class="toplu-bar">
+                    <label class="toplu-sec"><input type="checkbox" id="tumuSec"> Tümünü seç</label>
+                    <span id="seciliSayi" class="toplu-sayi">0 seçili</span>
+                    <span class="toplu-grup">
+                        <button type="button" class="btn-mini" id="secAktif">Aktif Yap</button>
+                        <button type="button" class="btn-mini" id="secPasif">Pasif Yap</button>
+                        <button type="button" class="btn-mini" id="secSil">Seçilenleri Sil</button>
+                    </span>
+                    <span class="toplu-grup">
+                        <select id="topluKategori" class="toplu-secim"></select>
+                        <button type="button" class="btn-mini" id="secKategori">Kategoriye Taşı</button>
+                    </span>
+                    <span class="toplu-grup">
+                        <input id="topluFiyat" class="toplu-sayi-giris" type="number" step="0.1" placeholder="Fiyat %">
+                        <button type="button" class="btn-mini" id="secFiyat">Fiyat Uygula</button>
+                    </span>
+                </div>
+                <div id="sayfaBilgi" class="sayfa-bilgi"></div>
                 <div class="prof-liste" id="liste"></div>
+                <div class="sayfalama">
+                    <button type="button" class="btn-mini" id="oncekiSayfa">‹ Önceki</button>
+                    <span id="sayfaNo"></span>
+                    <button type="button" class="btn-mini" id="sonrakiSayfa">Sonraki ›</button>
+                </div>
             </div>
         </div>
 
@@ -382,6 +408,10 @@
         let iletisimUst = { gorsel: "", ustYazi: "", baslik: "", altYazi: "" };
         let vitrin = { baslik: "Vitrin", aciklama: "", urunler: [] };
         let duzenlenen = null;
+        let secili = new Set();
+        let sayfa = 1;
+        const SAYFA_BOYUT = 25;
+        let sonArama = "";
         let yerelMod = false;
         let oturumEmail = "";
         let yuklendi = false;
@@ -588,32 +618,53 @@
 
         function ciz() {
             $("kategori").innerHTML = kategoriler.map(k => `<option>${temizle(k.isim)}</option>`).join("");
+            if ($("topluKategori")) {
+                $("topluKategori").innerHTML = `<option value="">Kategori seç…</option>` +
+                    kategoriler.map(k => `<option value="${temizle(k.isim)}">${temizle(k.isim)}</option>`).join("");
+            }
 
             const q = ($("urunAra") ? $("urunAra").value : "").trim().toLocaleLowerCase("tr");
+            if (q !== sonArama) { sonArama = q; sayfa = 1; secili.clear(); }
             const gorunen = !q ? urunler : urunler.filter(u =>
                 String(u.isim || "").toLocaleLowerCase("tr").includes(q) ||
                 String(u.barkod || "").includes(q));
 
-            $("liste").innerHTML = gorunen.map(u => {
+            const toplam = gorunen.length;
+            const sayfaSayisi = Math.max(1, Math.ceil(toplam / SAYFA_BOYUT));
+            if (sayfa > sayfaSayisi) sayfa = sayfaSayisi;
+            if (sayfa < 1) sayfa = 1;
+            const bas = (sayfa - 1) * SAYFA_BOYUT;
+            const dilim = gorunen.slice(bas, bas + SAYFA_BOYUT);
+
+            $("liste").innerHTML = dilim.map(u => {
                 const barkod = String(u.barkod || "").trim();
+                const aktif = u.aktif !== false;
                 return `
-                <div class="satir">
+                <div class="satir${aktif ? "" : " pasif"}">
+                    <input type="checkbox" class="sec-kutu" data-sec="${temizle(u.id)}" ${secili.has(u.id) ? "checked" : ""}>
                     <span class="urun-bilgi">
-                        <img src="${temizle(u.resim || BOS_RESIM)}" alt="">
+                        <img src="${temizle(u.resim || BOS_RESIM)}" alt="" loading="lazy">
                         <span>
-                            <b>${temizle(u.isim)}</b><br>
+                            <b>${temizle(u.isim)}</b>${aktif ? "" : ' <span class="pasif-etiket">PASİF</span>'}<br>
                             ${temizle(u.kategori)} · ${paraYaz(u.fiyat)}<br>
                             <small class="urun-meta">${barkod ? "🏷️ " + temizle(barkod) + " · " : ""}${temizle(stokMetni(u))}</small>
                         </span>
                     </span>
                     <span class="satir-butonlar">
                         <button type="button" data-etiket="${temizle(u.id)}" title="Etiket yazdır">🏷️</button>
+                        <button type="button" data-durum="${temizle(u.id)}">${aktif ? "Pasif Yap" : "Aktif Yap"}</button>
                         <button type="button" data-duzenle="${temizle(u.id)}">Düzenle</button>
                         <button type="button" data-sil="${temizle(u.id)}">Sil</button>
                     </span>
                 </div>`;
             }).join("") || "<p>Ürün bulunamadı.</p>";
-            if (typeof vitrinFormuCiz === "function") vitrinFormuCiz();
+
+            $("sayfaBilgi").textContent = toplam ? `${toplam} ürün · sayfa ${sayfa}/${sayfaSayisi}` : "Ürün yok";
+            $("sayfaNo").textContent = `Sayfa ${sayfa} / ${sayfaSayisi}`;
+            $("oncekiSayfa").disabled = sayfa <= 1;
+            $("sonrakiSayfa").disabled = sayfa >= sayfaSayisi;
+            $("seciliSayi").textContent = secili.size + " seçili";
+            if ($("tumuSec")) $("tumuSec").checked = toplam > 0 && gorunen.every(u => secili.has(u.id));
         }
 
         // Kategori formundaki yazılanları kaybetmemek için önce oku
@@ -858,7 +909,9 @@
                 aciklama: $("aciklama").value.trim(),
                 resim: resim,
                 barkod: barkod,
-                stok: stokHam === "" ? null : Math.max(0, Math.floor(Number(stokHam) || 0))
+                stok: stokHam === "" ? null : Math.max(0, Math.floor(Number(stokHam) || 0)),
+                aktif: $("aktif").checked,
+                altKategori: (eski && eski.kategori === $("kategori").value) ? (eski.altKategori || "") : ""
             };
 
             const onceki = [...urunler];
@@ -873,9 +926,11 @@
             $("urunForm").reset();
             $("barkod").value = "";
             $("stok").value = "";
+            $("aktif").checked = true;
             $("formBaslik").textContent = "Yeni Ürün Ekle";
             $("mevcutResimBilgi").style.display = "none";
             ciz();
+            if (typeof vitrinFormuCiz === "function") vitrinFormuCiz();
         };
 
         function duzenleAc(u) {
@@ -892,6 +947,7 @@
             $("aciklama").value = u.aciklama || "";
             $("barkod").value = u.barkod || "";
             $("stok").value = (u.stok === null || u.stok === undefined || u.stok === "") ? "" : u.stok;
+            $("aktif").checked = u.aktif !== false;
             $("dosya").value = "";
             $("mevcutResimBilgi").style.display = u.resim ? "block" : "none";
             $("formBaslik").textContent = "Ürünü Düzenle";
@@ -899,23 +955,96 @@
             $("ad").focus();
         }
 
+        $("liste").onchange = e => {
+            const kut = e.target.closest ? e.target.closest("[data-sec]") : null;
+            if (!kut) return;
+            if (kut.checked) secili.add(kut.dataset.sec); else secili.delete(kut.dataset.sec);
+            $("seciliSayi").textContent = secili.size + " seçili";
+            if (!kut.checked && $("tumuSec")) $("tumuSec").checked = false;
+        };
+
         $("liste").onclick = e => {
-            const { duzenle, sil, etiket } = e.target.dataset;
+            const { duzenle, sil, etiket, durum } = e.target.dataset;
             if (etiket) {
                 window.open("barkod.html?id=" + encodeURIComponent(etiket), "_blank");
+                return;
+            }
+            if (durum) {
+                const u = urunler.find(x => x.id === durum);
+                if (!u) return;
+                u.aktif = u.aktif === false;
+                yayinla().then(() => { ciz(); vitrinFormuCiz(); });
                 return;
             }
             if (sil && confirm("Bu ürün silinsin mi?")) {
                 const u = urunler.find(x => x.id === sil);
                 urunler = urunler.filter(x => x.id !== sil);
+                secili.delete(sil);
                 if (u && u.resim && typeof SB !== "undefined" && SB && !yerelMod) SB.gorselSil(u.resim);
                 if (duzenlenen === sil) {
                     duzenlenen = null;
                     $("formBaslik").textContent = "Yeni Ürün Ekle";
                 }
-                yayinla().then(() => ciz());
+                yayinla().then(() => { ciz(); vitrinFormuCiz(); });
             }
             if (duzenle) duzenleAc(urunler.find(x => x.id === duzenle));
+        };
+
+        function filtreliUrunler() {
+            const q = ($("urunAra").value || "").trim().toLocaleLowerCase("tr");
+            return !q ? urunler : urunler.filter(u =>
+                String(u.isim || "").toLocaleLowerCase("tr").includes(q) ||
+                String(u.barkod || "").includes(q));
+        }
+
+        $("oncekiSayfa").onclick = () => { if (sayfa > 1) { sayfa--; ciz(); } };
+        $("sonrakiSayfa").onclick = () => { sayfa++; ciz(); };
+
+        $("tumuSec").onchange = () => {
+            if ($("tumuSec").checked) filtreliUrunler().forEach(u => secili.add(u.id));
+            else filtreliUrunler().forEach(u => secili.delete(u.id));
+            ciz();
+        };
+
+        async function topluUygula(islem, mesaj) {
+            if (!secili.size) { alert("Önce ürün seçin."); return; }
+            if (mesaj && !confirm(mesaj)) return;
+            islem(urunler.filter(u => secili.has(u.id)));
+            if (await yayinla()) { ciz(); vitrinFormuCiz(); }
+        }
+
+        $("secAktif").onclick = () => topluUygula(list => list.forEach(u => { u.aktif = true; }));
+        $("secPasif").onclick = () => topluUygula(list => list.forEach(u => { u.aktif = false; }));
+
+        $("secSil").onclick = async () => {
+            if (!secili.size) return alert("Önce ürün seçin.");
+            if (!confirm(secili.size + " ürün silinsin mi? Bu işlem geri alınamaz.")) return;
+            const silinecek = new Set(secili);
+            urunler = urunler.filter(u => !silinecek.has(u.id));
+            secili.clear();
+            if (await yayinla()) { ciz(); vitrinFormuCiz(); }
+        };
+
+        $("secKategori").onclick = () => {
+            if (!secili.size) return alert("Önce ürün seçin.");
+            const kat = $("topluKategori").value;
+            if (!kat) return alert("Önce hedef kategori seçin.");
+            topluUygula(list => list.forEach(u => { u.kategori = kat; u.altKategori = ""; }),
+                secili.size + " ürün '" + kat + "' kategorisine taşınsın mı?");
+        };
+
+        $("secFiyat").onclick = () => {
+            if (!secili.size) return alert("Önce ürün seçin.");
+            const oran = Number(String($("topluFiyat").value || "").replace(",", "."));
+            if (!isFinite(oran) || oran === 0) return alert("Yüzde girin (ör. 10 = +%10, -5 = -%5).");
+            if (oran <= -100) return alert("İndirim %100'den küçük olmalı.");
+            if (!confirm(secili.size + " ürünün fiyatı %" + oran + " " + (oran > 0 ? "artırılsın" : "azaltılsın") + " mı?")) return;
+            urunler.filter(u => secili.has(u.id)).forEach(u => {
+                const f = Number(u.fiyat) || 0;
+                if (f > 0) u.fiyat = Math.round(f * (1 + oran / 100) * 100) / 100;
+            });
+            yayinla().then(() => { ciz(); vitrinFormuCiz(); });
+            $("topluFiyat").value = "";
         };
 
         $("kategoriForm").onsubmit = async e => {
